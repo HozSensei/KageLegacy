@@ -44,7 +44,7 @@ Appliquer le plan de [ACQ-001-AUDIT.md](ACQ-001-AUDIT.md), avec les décisions s
 - Branche dédiée et PR ; mettre à jour le suivi. Aucun déploiement ni fusion sans accord. ACQ-003 à ACQ-005 hors périmètre.
 
 ### ACQ-002.1 — Navigation publique des joueurs authentifiés
-Statut : EN REVUE — correction implémentée sur la branche dédiée.
+Statut : TERMINÉ — PR #316 fusionnée ; contrôles SEO production rapportés conformes.
 
 Après déploiement de la PR #315, le propriétaire constate qu'un joueur connecté visitant /fr/ voit la landing puis est redirigé vers /home après environ une seconde. Supprimer cette redirection automatique plutôt que l'accélérer.
 
@@ -57,8 +57,22 @@ Après déploiement de la PR #315, le propriétaire constate qu'un joueur connec
 - Branche dédiée, PR, compte rendu des tests et limites. Aucun déploiement ni fusion sans accord. ACQ-003 à ACQ-005 hors périmètre.
 
 ### ACQ-003 — Landing pages thématiques
-Statut : PROPOSITION.
-Évaluer Ninja Trading Card Game, Online Ninja RPG, Roguelite Card Game, Multiplayer Card RPG. Contenu FR/EN réellement distinct et utile, assets du jeu, CTA vers parcours invité ou inscription. Éviter les pages dupliquées ou artificielles. Mots-clés et demande à valider.
+Statut : VALIDÉ — créer quatre landing pages thématiques bilingues (huit URL).
+
+| FR | EN | Angle éditorial |
+| --- | --- | --- |
+| /fr/jeu-de-cartes-ninja | /en/ninja-card-game | Collection, boosters, raretés, techniques, synergies et decks |
+| /fr/rpg-ninja | /en/ninja-rpg | Personnage, villages, affinités, talents et progression Aspirant à Kage |
+| /fr/jeu-de-cartes-roguelite | /en/roguelite-card-game | Missions à embranchements, rencontres, combats, risques et boss |
+| /fr/jeu-de-cartes-multijoueur | /en/multiplayer-card-game | Coopération, PvP asynchrone, rivalités et classements |
+
+- Vérifier les fonctionnalités et chiffres dans le code et les règles actuelles avant rédaction. Ne pas promettre de fonctionnalités futures ni présenter le PvP asynchrone comme temps réel. Pas de références à des franchises tierces dans le contenu marketing.
+- Chaque page : H1 et hero propres, proposition de valeur, sections illustrées expliquant concrètement les mécaniques pertinentes, CTA et liens vers les autres pages utiles. Contenu original et naturel dans chaque langue, non dupliqué de l'accueil. Les expressions des URL sont des hypothèses de mots-clés, pas des volumes vérifiés ; éviter le bourrage de mots-clés.
+- Réutiliser header, footer, composants, illustrations et cartes réellement disponibles ; préserver identité visuelle, responsive et accessibilité. Composants communs mais compositions adaptées aux thèmes. Aucun asset externe générique nécessaire.
+- CTA adaptés à la session selon ACQ-002.1 : accès public sans redirection, reprise vers /home pour connecté, parcours invité/inscription pour anonyme, état neutre pendant vérification. Préserver le prérendu indépendant de la session.
+- Intégrer au registre SEO et au prérendu existants : HTML complet sans JS, lang, title, description, canonical, hreflang réciproques, x-default cohérent, Open Graph, sitemap (12 URL indexables au total si les quatre existantes restent inchangées). Liens FR/EN équivalents et navigation depuis accueil/footer, sans pages orphelines.
+- Tests : build, suites existantes, contrôles HTTP SEO étendus aux huit URL, navigation directe et client, liens et images, 404, mobile 320 px et desktop, CTA anonyme/connecté/invité et absence de régression des quatre pages existantes. Documenter résultats et limites, joindre captures si possible.
+- Branche dédiée et PR ; aucune fusion ni déploiement sans accord. ACQ-004 et ACQ-005 hors périmètre.
 
 ### ACQ-004 — Catalogue public
 Statut : PROPOSITION.
@@ -94,3 +108,5 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - 28 novembre 2026 — **ACQ-002.1 implémentée sur `codex/acq-002-1`.** Les accueils et les règles restent accessibles aux joueurs connectés. Les accueils proposent « Reprendre ma partie » / « Resume playing » vers `/home` après résolution d’une session valide. Les actions invité et inscription sont absentes du HTML prérendu et de l’interface tant que la session est en cours de vérification. Le texte neutre réserve la place du CTA. Une erreur ou un délai de huit secondes termine la vérification. Le point d’entrée invité réutilise une session valide si le navigateur en possède déjà une.
 - **Fichiers ACQ-002.1** — Bootstrap et store de session, landing, pied de page et traductions FR/EN sous `frontend/src/`, contrôle SEO dans `frontend/scripts/check-public-http.mjs`, route d’authentification et test d’intégration dans `backend/src/routes/auth.js` et `backend/scripts/testPlayerCharacter.js`.
 - **Tests ACQ-002.1** — Build Vite, ESLint et 91 tests frontend, contrôle HTTP SEO sur Nginx local, suites backend `test:player-character` et `test:guest-cleanup`. Chromium à 320 et 1 440 px sur MySQL isolé a couvert l’accès direct et la navigation client FR/EN, les sessions anonyme, connectée, invitée et expirée, une réponse lente, une erreur réseau et le délai maximal. Contrôles du CTA sans flash, du maintien de l’URL, de la reprise vers le hub ou la création de personnage et des redirections login/register. La réutilisation du même compte et de la même session est couverte par le test d’intégration. Vérifications effectuées en local, sur la configuration Nginx de production et une API de test. La validation en production reste à faire après un déploiement autorisé.
+
+- ACQ-003 validée par le propriétaire : quatre thèmes, huit pages FR/EN. Diagnostic HTTP production fourni par Codex conforme ; échec de l’outil Web ChatGPT non expliqué, investigation suspendue sans changement Cloudflare. ACQ-005 à envisager avant ACQ-004, sans autorisation d’implémentation à ce stade.
