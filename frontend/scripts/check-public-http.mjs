@@ -35,8 +35,8 @@ for (const page of publicPages) {
     }
     assert.match(html, /href="#cards"/);
   } else {
-    assert.match(html, /data-testid="landing-guest"/);
-    assert.match(html, /href="\/register"/);
+    assert.match(html, /data-testid="landing-session-status"/);
+    assert.doesNotMatch(html, /data-testid="landing-guest"|href="\/register"/);
   }
 }
 for (const [path, status, location] of [

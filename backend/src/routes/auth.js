@@ -76,6 +76,16 @@ router.post('/register', async (req, res, next) => {
 router.post('/guest', async (req, res, next) => {
   try {
     const parsed = guestRegisterSchema.parse(req.body);
+    const sessionToken = getSessionToken(req);
+    const existingUser = sessionToken ? await getUserBySessionToken(sessionToken) : null;
+    if (existingUser) {
+      const profile = await findPlayerProfileByUserId(existingUser.id);
+      return res.json({
+        user: serializeUser(existingUser),
+        profile: serializePlayerProfile(profile),
+        guestExpiresAt: existingUser.guest_expires_at || null,
+      });
+    }
     const { user, guestExpiresAt } = await registerGuestUser(parsed);
     const { token, expiresAt } = await createSession(user.id);
 

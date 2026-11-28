@@ -47,15 +47,11 @@ router.isReady().then(() => {
   app.mount(mountPoint)
   initTheme()
   const auth = useAuthStore(pinia)
-  async function loadPublicSession(to) {
-    if (!to.meta.publicPage) return
-    await checkSession(auth)
-    if (auth.user && to.meta.publicPage.kind === 'home' && router.currentRoute.value === to) {
-      await router.replace({ path: '/home', query: to.query, hash: to.hash })
-    }
+  function loadPublicSession(to) {
+    if (to.meta.publicPage) void checkSession(auth)
   }
   router.afterEach((to, _from, failure) => {
-    if (!failure) void loadPublicSession(to)
+    if (!failure) loadPublicSession(to)
   })
-  void loadPublicSession(router.currentRoute.value)
+  loadPublicSession(router.currentRoute.value)
 })

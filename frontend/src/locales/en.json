@@ -204,6 +204,10 @@
     "backHome": "Back to home"
   },
   "landing": {
+    "resume": "Resume playing",
+    "checkingSession": "Checking your session…",
+    "resumeLead": "Return to your collection and keep progressing in Kagekuni.",
+
     "title": "Build your shinobi. Master the deck.",
     "lead": "From creation, pick your name and village. Build a 20–30 card deck, unlock talents, and clear solo missions. Then raise your faction's renown, challenge other players, or team up against formidable foes.",
     "playGuest": "Try as guest (7 days)",

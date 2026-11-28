@@ -204,6 +204,10 @@
     "backHome": "Retour à l'accueil"
   },
   "landing": {
+    "resume": "Reprendre ma partie",
+    "checkingSession": "Vérification de la session…",
+    "resumeLead": "Retrouve ta collection et poursuis ta progression dans Kagekuni.",
+
     "title": "Forge ton shinobi. Domine le deck.",
     "lead": "Dès la création, choisis ton nom et ton village. Construis un deck de 20 à 30 cartes, débloque des talents et enchaîne les missions solo. Ensuite, fais grimper la renommée de ta faction, défie d'autres joueurs ou coopère contre des adversaires redoutables.",
     "playGuest": "Essayer en invité (7 jours)",
