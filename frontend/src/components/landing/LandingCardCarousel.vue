@@ -2,12 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CardDisplay from '../cards/CardDisplay.vue';
-import { pickLandingShowcaseCards } from '../../constants/landingShowcaseCards.js';
+import { LANDING_SHOWCASE_CARD_POOL } from '../../constants/landingShowcaseCards.js';
 
 defineOptions({ name: 'LandingCardCarousel' });
 
 const props = defineProps({
-  /** Taille du pool tiré. */
+  /** Nombre de cartes présentées. */
   poolSize: { type: Number, default: 9 },
   /** Défilement auto (ms) ; 0 = off. */
   autoplayMs: { type: Number, default: 0 },
@@ -15,7 +15,7 @@ const props = defineProps({
 
 const { t } = useI18n();
 
-const cards = ref(pickLandingShowcaseCards(props.poolSize));
+const cards = ref(LANDING_SHOWCASE_CARD_POOL.slice(0, props.poolSize));
 const index = ref(0);
 const faces = ref({});
 const viewportEl = ref(null);

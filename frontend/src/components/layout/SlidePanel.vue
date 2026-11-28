@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 defineOptions({ name: 'SlidePanel' })
 
@@ -23,12 +23,44 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
+const panel = ref(null)
+let trigger
+const focusable = () => [...(panel.value?.querySelectorAll(
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+) ?? [])].filter(element => element.getClientRects().length > 0)
+
+watch(() => props.modelValue, async open => {
+  if (open) {
+    trigger = document.activeElement
+    await nextTick()
+    if (props.modelValue) (focusable()[0] ?? panel.value)?.focus()
+  } else {
+    trigger?.focus()
+    trigger = null
+  }
+})
+
 function close() {
   emit('update:modelValue', false)
 }
 
 function onKeydown(event) {
-  if (event.key === 'Escape' && props.modelValue) close()
+  if (!props.modelValue) return
+  if (event.key === 'Escape') {
+    close()
+    return
+  }
+  if (event.key !== 'Tab') return
+
+  const elements = focusable()
+  const first = elements[0] ?? panel.value
+  const last = elements.at(-1) ?? panel.value
+  const boundary = event.shiftKey ? first : last
+  if (document.activeElement === boundary || !elements.includes(document.activeElement)) {
+    event.preventDefault()
+    const next = event.shiftKey ? last : first
+    next?.focus()
+  }
 }
 
 onMounted(() => document.addEventListener('keydown', onKeydown))
@@ -36,7 +68,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport to="#slide-panels">
     <Transition name="slide-backdrop">
       <div
         v-if="modelValue"
@@ -48,6 +80,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
     <Transition :name="side === 'left' ? 'slide-from-left' : 'slide-from-right'">
       <aside
         v-if="modelValue"
+        ref="panel"
+        tabindex="-1"
         class="slide-panel"
         :class="[
           side === 'left' ? 'slide-panel--left' : 'slide-panel--right',

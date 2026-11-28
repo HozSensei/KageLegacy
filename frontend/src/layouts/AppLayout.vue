@@ -24,6 +24,7 @@ import { sectionOf } from '../constants/sections';
 import ConvertGuestModal from '../components/auth/ConvertGuestModal.vue';
 import NotificationBell from '../components/notifications/NotificationBell.vue';
 import ToastContainer from '../components/notifications/ToastContainer.vue';
+import { publicPath } from '../publicPages.js';
 import { writeStoredLocale } from '../utils/localeStorage.js';
 defineOptions({ name: 'AppLayout' });
 
@@ -43,12 +44,12 @@ const toast = useToast();
 const notificationCopy = useNotificationCopy();
 const showConvert = ref(false);
 
-const baseNavItems = [
+const baseNavItems = computed(() => [
   { name: 'hub', path: '/home', label: 'nav.home' },
   { name: 'profile', path: '/profil', label: 'nav.profile' },
   { name: 'inventory', path: '/inventaire', label: 'nav.inventory' },
   { name: 'village', path: '/village', label: 'village.title' },
-  { name: 'rules', path: '/rules', label: 'rules.link' },
+  { name: 'rules', path: publicPath('rules', locale.value), label: 'rules.link' },
   { name: 'collection', path: '/collection', label: 'nav.collection' },
   { name: 'decks', path: '/decks', label: 'nav.decks' },
   { name: 'talents', path: '/talents', label: 'nav.talents' },
@@ -59,7 +60,7 @@ const baseNavItems = [
   { name: 'leaderboard', path: '/classement', label: 'nav.leaderboard' },
   { name: 'coop', path: '/coop', label: 'coop.title' },
   { name: 'deck-duels', path: '/deck-duels', label: 'nav.deckDuels' },
-];
+]);
 
 const adminNavItem = {
   name: 'admin',
@@ -69,7 +70,7 @@ const adminNavItem = {
 };
 
 const navItems = computed(() => {
-  const items = [...baseNavItems];
+  const items = [...baseNavItems.value];
 
   if (auth.user?.isAdmin) items.push(adminNavItem);
   return items;
@@ -118,16 +119,17 @@ function clearSessionStores() {
 async function onAccountDeleted() {
   clearSessionStores();
 
-  await router.replace({ name: 'home' });
-  if (router.currentRoute.value.name !== 'home') {
-    window.location.assign('/');
+  const destination = publicPath('home', locale.value);
+  await router.replace(destination);
+  if (router.currentRoute.value.path !== destination) {
+    window.location.assign(destination);
   }
 }
 
 async function logout() {
   await auth.logout();
   clearSessionStores();
-  router.push('/');
+  router.push(publicPath('home', locale.value));
 }
 
 let notificationSync = Promise.resolve();

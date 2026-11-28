@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BrandMark from '../ui/BrandMark.vue';
+import { publicPath } from '../../publicPages.js';
 import { useAuthStore } from '../../stores/auth';
 
 defineOptions({ name: 'SiteFooter' });
@@ -21,7 +22,7 @@ const year = new Date().getFullYear();
 /** Injecté au build Docker (tag de release), vide en local. */
 const appVersion = (import.meta.env.VITE_APP_VERSION || '').trim();
 const signedIn = computed(() => Boolean(auth.user));
-const homeTo = computed(() => (signedIn.value ? '/home' : '/'));
+const homeTo = computed(() => (signedIn.value ? '/home' : publicPath('home', locale.value)));
 const privacyHash = computed(() =>
   locale.value === 'en' ? 'personal-data' : 'donnees-personnelles'
 );
@@ -55,12 +56,12 @@ const accountNote = computed(() => {
           <template v-else>
             <router-link to="/register">{{ t('auth.register') }}</router-link>
             <router-link to="/login">{{ t('auth.login') }}</router-link>
-            <router-link to="/">{{ t('footer.tryGuest') }}</router-link>
+            <router-link :to="homeTo">{{ t('footer.tryGuest') }}</router-link>
           </template>
         </div>
         <div class="site-footer__col">
           <p class="site-footer__heading">{{ t('footer.discover') }}</p>
-          <router-link to="/rules">{{ t('rules.link') }}</router-link>
+          <router-link :to="publicPath('rules', locale)">{{ t('rules.link') }}</router-link>
           <router-link to="/legal">{{ t('footer.legal') }}</router-link>
         </div>
         <div class="site-footer__col">
@@ -83,7 +84,7 @@ const accountNote = computed(() => {
       <nav class="site-footer__legal-links" :aria-label="t('footer.legal')">
         <router-link to="/legal">{{ t('footer.legalShort') }}</router-link>
         <router-link :to="`/legal#${privacyHash}`">{{ t('footer.privacy') }}</router-link>
-        <router-link to="/rules">{{ t('rules.link') }}</router-link>
+        <router-link :to="publicPath('rules', locale)">{{ t('rules.link') }}</router-link>
       </nav>
     </div>
   </footer>

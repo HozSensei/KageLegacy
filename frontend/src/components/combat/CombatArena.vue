@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { publicPath } from '../../publicPages.js';
 import { useI18n } from 'vue-i18n';
 import CombatFighter from './CombatFighter.vue';
 import IntentDisplay from './IntentDisplay.vue';
@@ -192,7 +193,7 @@ onBeforeUnmount(() => {
         <summary class="btn-ghost btn-sm">{{ t('nav.menu') }}</summary>
         <div class="arena__menu-content">
           <router-link
-            :to="{ name: 'rules' }"
+            :to="publicPath('rules', locale)"
             target="_blank"
             rel="noopener noreferrer"
             class="btn-ghost btn-sm"

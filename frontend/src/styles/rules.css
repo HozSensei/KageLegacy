@@ -205,8 +205,13 @@
   color: var(--color-ink-muted);
 }
 
-.rules-doc__heading {
+.rules-doc__heading,
+.rules-doc__alias {
   scroll-margin-top: 5rem;
+}
+
+.rules-doc__alias {
+  display: block;
 }
 
 .rules-doc a.rules-doc__anchor {

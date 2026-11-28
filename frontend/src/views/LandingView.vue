@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { publicPath } from '../publicPages.js';
 import { useAuthStore } from '../stores/auth';
 import BrandMark from '../components/ui/BrandMark.vue';
 import AppIcon from '../components/ui/AppIcon.vue';
@@ -60,7 +61,7 @@ async function playAsGuest() {
       <section class="landing__hero" data-testid="landing-hero">
         <div class="landing__hero-backdrop" aria-hidden="true">
           <div class="landing__hero-media">
-            <img class="landing__hero-image" :src="gateImage" alt="" decoding="async" />
+            <img class="landing__hero-image" :src="gateImage" alt="" decoding="async" fetchpriority="high" />
           </div>
           <div class="landing__hero-veil" />
         </div>
@@ -72,7 +73,7 @@ async function playAsGuest() {
           </p>
           <nav class="landing__nav landing__nav--desktop" :aria-label="t('nav.menu')">
             <LocaleSwitcher data-testid="landing-locale-switcher" />
-            <router-link to="/rules" class="landing__nav-link" data-testid="landing-rules-link">
+            <router-link :to="publicPath('rules', locale)" class="landing__nav-link" data-testid="landing-rules-link">
               {{ t('rules.link') }}
             </router-link>
             <router-link to="/login" class="landing__nav-link">{{ t('auth.login') }}</router-link>
@@ -126,7 +127,7 @@ async function playAsGuest() {
               </div>
               <div class="landing-menu__group">
                 <router-link
-                  to="/rules"
+                  :to="publicPath('rules', locale)"
                   class="landing-menu__link"
                   data-testid="landing-rules-link-mobile"
                   @click="closeMenu"
