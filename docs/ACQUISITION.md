@@ -22,7 +22,7 @@ Analyser les pages publiques, landing actuelle, router Vue, i18n, URLs, HTML ind
 Livrable : état réel, lacunes, plan priorisé, fichiers concernés, risques, tests et critères d'acceptation. Distinguer ce qui est vérifié dans le code de ce qui nécessite une vérification en production. Ne pas modifier le code avant accord.
 
 ### ACQ-002 — Socle SEO
-Statut : EN REVUE — implémentation autorisée le 28 novembre 2026 et livrée sur la branche dédiée.
+Statut : TERMINÉ — PR #315 fusionnée ; déploiement signalé par le propriétaire. Correction de navigation suivie dans ACQ-002.1.
 
 Appliquer le plan de [ACQ-001-AUDIT.md](ACQ-001-AUDIT.md), avec les décisions suivantes qui priment sur ses propositions d'URL.
 
@@ -42,6 +42,19 @@ Appliquer le plan de [ACQ-001-AUDIT.md](ACQ-001-AUDIT.md), avec les décisions s
 - Build et tests existants, tests HTTP sur l'image/configuration de production locale : HTML sans JS, statut, langue, métadonnées, liens/ancres, redirections, sitemap/robots, 404, routes privées et API. Vérifier les images de partage et la cohérence du rendu après bootstrap.
 - Comparer poids JS et mesures synthétiques à protocole identique ; ne pas présenter ces mesures comme des données terrain. Documenter les tests réellement exécutés, les limites et les vérifications post-déploiement (Search Console, indexation, partage).
 - Branche dédiée et PR ; mettre à jour le suivi. Aucun déploiement ni fusion sans accord. ACQ-003 à ACQ-005 hors périmètre.
+
+### ACQ-002.1 — Navigation publique des joueurs authentifiés
+Statut : VALIDÉ — correction autorisée par le propriétaire.
+
+Après déploiement de la PR #315, le propriétaire constate qu'un joueur connecté visitant /fr/ voit la landing puis est redirigé vers /home après environ une seconde. Supprimer cette redirection automatique plutôt que l'accélérer.
+
+- Les accueils FR/EN, les règles et les futures landing pages restent accessibles indépendamment de la session, y compris après rechargement et navigation directe. La racine conserve sa politique de localisation.
+- Adapter le header et les CTA : pour une session authentifiée, proposer « Reprendre ma partie » / « Resume playing » vers /home (le garde privé gère ensuite la création de personnage si nécessaire) plutôt que les actions invité/inscription. Ne pas créer un nouveau compte invité pour une session existante.
+- Pendant la résolution initiale de session, éviter le flash des CTA d'inscription/invité ; réserver leur espace ou utiliser un état neutre accessible, sans bloquer l'affichage du contenu public ni dégrader le HTML prérendu. Les visiteurs anonymes retrouvent les CTA habituels dès résolution ; gérer aussi les erreurs réseau sans état d'attente permanent.
+- Conserver les protections des routes privées, les redirections de /login et /register pour les sessions authentifiées, les règles de création de personnage et les comportements de conversion/expiration des invités.
+- Préserver le design, FR/EN, les liens, métadonnées, prérendu et indexabilité. Ne pas introduire de dépendance à la session pour le rendu statique.
+- Tests : accès direct et navigation client aux pages publiques FR/EN avec session anonyme, authentifiée et invitée ; session lente, expirée ou indisponible ; absence de redirection et de flash des CTA ; reprise vers le hub ou création de personnage ; protections privées, login/register, build et contrôles HTTP SEO existants.
+- Branche dédiée, PR, compte rendu des tests et limites. Aucun déploiement ni fusion sans accord. ACQ-003 à ACQ-005 hors périmètre.
 
 ### ACQ-003 — Landing pages thématiques
 Statut : PROPOSITION.
@@ -75,3 +88,5 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - **Navigateur et comptes** — Chromium à 320 px a vérifié les quatre pages sans JavaScript puis après hydratation, les liens FR/EN, les paramètres et fragments, l’absence de débordement horizontal, le focus clavier et Échap du menu, ainsi que le mouvement réduit. Axe n’a signalé aucune violation sur l’accueil FR testé. Sur MySQL isolé, Chromium a couvert en FR/EN le CTA invité, l’inscription courriel, le rechargement avec session, l’expiration simulée en base, la conversion par formulaire et la création de personnage jusqu’au hub. Aucun compte de test en production.
 - **Comparaison synthétique** — Trois visites par version à cache froid sous Chromium, viewport 320 px, ralentissement CPU ×4, latence 150 ms, débit descendant 1,6 Mbit/s, avec une réponse de session simulée de même délai. Sur l’accueil FR, JavaScript transféré d’environ 379 à 207 kB (−45 %). LCP médian d’environ 6,3 à 4,2 s sur cette série, avec une dispersion importante. Ces mesures locales ne renseignent pas les Core Web Vitals de terrain.
 - **Après déploiement autorisé** — Vérifier dans Search Console la lecture du sitemap, les canoniques, la couverture FR/EN et les 404. Contrôler l’aperçu WebP sur les plateformes de partage et suivre les Web Vitals de terrain lorsque le volume le permettra. ACQ-003 à ACQ-005 restent des propositions.
+
+- 28 novembre 2026 — PR #315 fusionnée ; déploiement signalé par le propriétaire (non vérifié indépendamment). ACQ-002.1 validée suite à la redirection publique indésirable constatée en production.
