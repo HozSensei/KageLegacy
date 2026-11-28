@@ -33,8 +33,8 @@ function resolveTheme(stored) {
   return stored ?? DEFAULT_THEME
 }
 
-const storedTheme = ref(readStoredTheme())
-const theme = ref(resolveTheme(storedTheme.value))
+const storedTheme = ref(null)
+const theme = ref(DEFAULT_THEME)
 
 function applyTheme(value) {
   theme.value = value
@@ -79,7 +79,8 @@ let initialized = false
 export function initTheme() {
   if (initialized) return
   initialized = true
-  applyTheme(theme.value)
+  storedTheme.value = readStoredTheme()
+  applyTheme(resolveTheme(storedTheme.value))
   window.addEventListener('storage', (event) => {
     if (event.key !== THEME_STORAGE_KEY) return
     storedTheme.value = readStoredTheme()

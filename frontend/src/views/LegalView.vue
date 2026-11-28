@@ -8,6 +8,7 @@ import BrandMark from '../components/ui/BrandMark.vue';
 import ThemeToggle from '../components/ui/ThemeToggle.vue';
 import LocaleSwitcher from '../components/layout/LocaleSwitcher.vue';
 import SiteFooter from '../components/layout/SiteFooter.vue';
+import { publicPath } from '../publicPages.js';
 import { renderMarkdown } from '../utils/renderMarkdown.js';
 import { addHeadingAnchors } from '../utils/parseRulesDoc.js';
 import legalFr from '../content/legal.fr.md?raw';
@@ -28,7 +29,7 @@ function goBack() {
     router.push('/home');
     return;
   }
-  router.push('/');
+  router.push(publicPath('home', locale.value));
 }
 
 async function applyRouteHash() {

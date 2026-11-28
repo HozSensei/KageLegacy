@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { publicPath } from '../../publicPages.js';
 import { useI18n } from 'vue-i18n';
 import CardDisplay from './CardDisplay.vue';
 import { CARD_ANATOMY_DEMO, CARD_ANATOMY_STEPS } from '../../constants/cardAnatomyDemo.js';
@@ -12,7 +13,7 @@ const props = defineProps({
 
 const emit = defineEmits(['dismiss']);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const stepIndex = ref(0);
 const dontShowAgain = ref(true);
 const primaryBtn = ref(null);
@@ -140,7 +141,7 @@ onUnmounted(() => {
 
               <p v-if="stepId === 'effects'" class="anatomy-overlay__rules-link">
                 <a
-                  href="/rules#cards"
+                  :href="publicPath('rules', locale) + '#cards'"
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="card-anatomy-rules-link"

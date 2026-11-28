@@ -1,29 +1,30 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import AppLayout from '../layouts/AppLayout.vue';
-import LandingView from '../views/LandingView.vue';
-import LoginView from '../views/LoginView.vue';
-import RulesView from '../views/RulesView.vue';
-import LegalView from '../views/LegalView.vue';
-
-import HubView from '../views/HubView.vue';
-import Profile from '../views/Profile.vue';
-import CharacterCreation from '../views/CharacterCreation.vue';
-import CollectionView from '../views/CollectionView.vue';
-import DeckBuilderView from '../views/DeckBuilderView.vue';
-import TalentTreeView from '../views/TalentTreeView.vue';
-import MissionsCombatView from '../views/MissionsCombatView.vue';
-import MissionRunView from '../views/MissionRunView.vue';
-import CombatView from '../views/CombatView.vue';
-import CoopView from '../views/CoopView.vue';
-import CoopMissionRunView from '../views/CoopMissionRunView.vue';
-import ShopView from '../views/ShopView.vue';
-import InventoryView from '../views/InventoryView.vue';
-import BattlePassView from '../views/BattlePassView.vue';
-import JournalView from '../views/JournalView.vue';
-import LeaderboardView from '../views/LeaderboardView.vue';
-import AdminView from '../views/AdminView.vue';
-import BugReportView from '../views/BugReportView.vue';
+import { publicPath } from '../publicPages.js';
+import { publicRoutes } from './publicRoutes.js';
+import { readStoredLocale } from '../utils/localeStorage.js';
 import { useAuthStore } from '../stores/auth';
+
+const AppLayout = () => import('../layouts/AppLayout.vue');
+const LoginView = () => import('../views/LoginView.vue');
+const LegalView = () => import('../views/LegalView.vue');
+const HubView = () => import('../views/HubView.vue');
+const Profile = () => import('../views/Profile.vue');
+const CharacterCreation = () => import('../views/CharacterCreation.vue');
+const CollectionView = () => import('../views/CollectionView.vue');
+const DeckBuilderView = () => import('../views/DeckBuilderView.vue');
+const TalentTreeView = () => import('../views/TalentTreeView.vue');
+const MissionsCombatView = () => import('../views/MissionsCombatView.vue');
+const MissionRunView = () => import('../views/MissionRunView.vue');
+const CombatView = () => import('../views/CombatView.vue');
+const CoopView = () => import('../views/CoopView.vue');
+const CoopMissionRunView = () => import('../views/CoopMissionRunView.vue');
+const ShopView = () => import('../views/ShopView.vue');
+const InventoryView = () => import('../views/InventoryView.vue');
+const BattlePassView = () => import('../views/BattlePassView.vue');
+const JournalView = () => import('../views/JournalView.vue');
+const LeaderboardView = () => import('../views/LeaderboardView.vue');
+const AdminView = () => import('../views/AdminView.vue');
+const BugReportView = () => import('../views/BugReportView.vue');
 
 const router = createRouter({
   history: createWebHistory(),
@@ -33,8 +34,13 @@ const router = createRouter({
     return false;
   },
   routes: [
-    { path: '/', name: 'home', component: LandingView },
-    { path: '/rules', name: 'rules', component: RulesView },
+    ...publicRoutes,
+    { path: '/', name: 'home', redirect: '/fr/' },
+    {
+      path: '/rules',
+      name: 'rules',
+      redirect: () => publicPath('rules', readStoredLocale()),
+    },
     { path: '/legal', name: 'legal', component: LegalView },
     { path: '/login', name: 'login', component: LoginView },
     { path: '/register', name: 'register', component: LoginView },
@@ -195,21 +201,29 @@ const router = createRouter({
   ],
 });
 
-const PUBLIC_PATHS = new Set(['/', '/login', '/register', '/rules', '/legal']);
+const ACCOUNT_PATHS = new Set(['/login', '/register', '/legal']);
+let sessionRequest;
+export function checkSession(auth) {
+  if (auth.checked) return Promise.resolve();
+  if (!sessionRequest) sessionRequest = auth.fetchMe().finally(() => { sessionRequest = null; });
+  return sessionRequest;
+}
 
 router.beforeEach(async to => {
   const auth = useAuthStore();
 
-  if (PUBLIC_PATHS.has(to.path)) {
-    if (!auth.checked) await auth.fetchMe();
-    if (auth.user && (to.path === '/' || to.path === '/login' || to.path === '/register')) {
+  if (to.meta.publicPage) return true;
+
+  if (ACCOUNT_PATHS.has(to.path)) {
+    await checkSession(auth);
+    if (auth.user && (to.path === '/login' || to.path === '/register')) {
       return { path: '/home' };
     }
     return true;
   }
 
-  if (!auth.checked) await auth.fetchMe();
-  if (!auth.user) return { path: '/' };
+  await checkSession(auth);
+  if (!auth.user) return { path: publicPath('home', readStoredLocale()) };
   if (to.meta.requiresAdmin && !auth.user.isAdmin) return { path: '/home' };
 
   // Sans personnage : uniquement le wizard de création (et l'admin).

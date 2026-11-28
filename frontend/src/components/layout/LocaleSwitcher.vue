@@ -1,4 +1,7 @@
 <script setup>
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { publicPath } from '../../publicPages.js'
 import { useI18n } from 'vue-i18n'
 import { useLocaleSwitch } from '../../composables/useLocaleSwitch.js'
 
@@ -9,6 +12,9 @@ defineProps({
   compact: { type: Boolean, default: true },
 })
 
+const route = useRoute()
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
 const emit = defineEmits(['change'])
 
 const { t } = useI18n()
@@ -23,24 +29,39 @@ function setLang(lang) {
 
 <template>
   <div class="locale-switch" :class="{ 'locale-switch--compact': compact }" role="group" :aria-label="t('profile.language')">
-    <button
-      type="button"
-      class="chip"
-      data-testid="locale-switch-fr"
-      :aria-pressed="locale === 'fr'"
-      @click="setLang('fr')"
-    >
-      {{ t('locale.fr') }}
-    </button>
-    <button
-      type="button"
-      class="chip"
-      data-testid="locale-switch-en"
-      :aria-pressed="locale === 'en'"
-      @click="setLang('en')"
-    >
-      {{ t('locale.en') }}
-    </button>
+    <template v-if="route.meta.publicPage">
+      <router-link
+        v-for="lang in ['fr', 'en']"
+        :key="lang"
+        class="chip"
+        :to="{ path: publicPath(route.meta.publicPage.kind, lang), query: mounted ? route.query : {}, hash: mounted ? route.hash : '' }"
+        :hreflang="lang"
+        :lang="lang"
+        :data-testid="'locale-switch-' + lang"
+      >
+        {{ lang.toUpperCase() }}
+      </router-link>
+    </template>
+    <template v-else>
+      <button
+        type="button"
+        class="chip"
+        data-testid="locale-switch-fr"
+        :aria-pressed="locale === 'fr'"
+        @click="setLang('fr')"
+      >
+        {{ t('locale.fr') }}
+      </button>
+      <button
+        type="button"
+        class="chip"
+        data-testid="locale-switch-en"
+        :aria-pressed="locale === 'en'"
+        @click="setLang('en')"
+      >
+        {{ t('locale.en') }}
+      </button>
+    </template>
   </div>
 </template>
 

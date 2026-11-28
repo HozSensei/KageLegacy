@@ -3,13 +3,9 @@ import fr from './locales/fr.json'
 import en from './locales/en.json'
 import { readStoredLocale } from './utils/localeStorage.js'
 
-const initialLocale = readStoredLocale() || 'fr'
-
-const i18n = createI18n({
+export const makeI18n = (locale = readStoredLocale() || 'fr') => createI18n({
   legacy: false,
-  locale: initialLocale,
+  locale,
   fallbackLocale: 'en',
   messages: { fr, en },
 })
-
-export default i18n

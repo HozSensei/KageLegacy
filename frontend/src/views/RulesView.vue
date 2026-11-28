@@ -11,7 +11,10 @@ import { renderMarkdown } from '../utils/renderMarkdown.js';
 import { addHeadingAnchors, filterRulesNav, parseRulesNav } from '../utils/parseRulesDoc.js';
 import rulesFr from '../content/rules.fr.md?raw';
 import rulesEn from '../content/rules.en.md?raw';
-import { useOnboardingVisit } from '../composables/useOnboardingVisit.js';
+import LocaleSwitcher from '../components/layout/LocaleSwitcher.vue';
+import { publicPath } from '../publicPages.js';
+import { useNotificationsStore } from '../stores/notifications.js';
+import { useOnboardingStore } from '../stores/onboarding.js';
 
 defineOptions({ name: 'RulesView' });
 
@@ -19,7 +22,14 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
-useOnboardingVisit('visit_rules');
+const onboarding = useOnboardingStore();
+const notifications = useNotificationsStore();
+
+watch(() => auth.user?.id, async id => {
+  if (!id) return;
+  await onboarding.recordVisit('visit_rules');
+  if (auth.user?.id === id) await notifications.fetchNotifications();
+}, { immediate: true });
 
 const sidebarOpen = ref(false);
 const activeSectionId = ref('');
@@ -29,6 +39,7 @@ let observer = null;
 
 // Canonical section IDs are language-independent; keep both localized slugs as aliases.
 const sectionIds = [
+  ['world', 'le-monde', 'the-world'],
   ['overview', 'en-bref', 'at-a-glance'],
   ['ninja', 'votre-ninja', 'your-ninja'],
   ['cards', 'les-cartes', 'cards'],
@@ -46,6 +57,55 @@ const canonicalIds = new Map(
 );
 const canonicalId = id => canonicalIds.get(id) || id;
 
+// Keep legacy fragments working on either language URL, including /rules redirects.
+const subsectionIds = [
+  ['niveau-et-rang', 'level-and-rank'],
+  ['personnalisation-du-profil', 'profile-cosmetics'],
+  ['statistiques', 'stats'],
+  ['types-de-cartes', 'card-types'],
+  ['effets-actifs-courants', 'common-active-effects'],
+  ['heritages-effets-en-main', 'heritages-held-effects'],
+  ['raretes', 'rarities'],
+  ['cout-et-epuisement', 'cost-and-exhaust'],
+  ['amelioration', 'upgrading'],
+  ['desenchantement', 'disenchanting'],
+  ['obtenir-des-cartes', 'getting-cards'],
+  ['reinitialisation', 'reset'],
+  ['au-depart', 'setup'],
+  ['votre-tour', 'your-turn'],
+  ['apres-voie-effets-de-chaine', 'after-path-chain-effects'],
+  ['reduction-du-cout-suivant', 'next-card-cost-reduction'],
+  ['le-tour-de-l-39-ennemi', 'the-enemy-39-s-turn', 'le-tour-de-l-ennemi', 'the-enemy-s-turn'],
+  ['degats-armure-et-soins', 'damage-armor-and-healing'],
+  ['ordre-de-resolution-des-degats', 'damage-resolution-order'],
+  ['avantages-de-voie-et-d-39-element', 'path-and-element-advantages', 'avantages-de-voie-et-d-element'],
+  ['statuts', 'statuses'],
+  ['invocations', 'summons'],
+  ['fin-du-combat', 'end-of-the-fight'],
+  ['boss', 'bosses'],
+  ['rangs', 'ranks'],
+  ['bourse-engagee', 'staked-purse'],
+  ['le-parcours', 'the-run'],
+  ['inventaire-et-boutique-de-mission', 'inventory-and-mission-shop'],
+  ['recompenses', 'rewards'],
+  ['duel-rapide', 'quick-duel'],
+  ['duels-pvp-deck-fige', 'pvp-duels-frozen-deck'],
+  ['parchemins', 'scrolls'],
+  ['gagner-de-l-39-xp-de-passe', 'earning-pass-xp', 'gagner-de-l-xp-de-passe'],
+  ['niveaux', 'levels'],
+];
+const subsectionByAlias = new Map(
+  subsectionIds.flatMap(slugs => slugs.map(slug => [slug, slugs]))
+);
+
+function subsectionId(id, sectionId) {
+  if (sectionId === 'season-pass' && (id === 'rewards' || id === 'recompenses')) {
+    return 'season-pass-rewards';
+  }
+  return subsectionByAlias.get(id)?.find(slug => slug.includes('-39-') &&
+    slug.replace('-39-', '-') === id) ?? id;
+}
+
 const markdown = computed(() => (locale.value === 'en' ? rulesEn : rulesFr));
 
 const navSections = computed(() =>
@@ -54,7 +114,7 @@ const navSections = computed(() =>
     id: canonicalId(section.id),
     children: (section.children || []).map(child => ({
       ...child,
-      id: canonicalId(child.id),
+      id: subsectionId(child.id, canonicalId(section.id)),
     })),
   }))
 );
@@ -75,23 +135,22 @@ const activeParentId = computed(
   () => parentByChildId.value.get(activeSectionId.value) || activeSectionId.value
 );
 
-const html = computed(() =>
-  addHeadingAnchors(renderMarkdown(markdown.value)).replace(
-    /<h2 id="([^"]+)"([^>]*)><a class="rules-doc__anchor" href="#[^"]+">/g,
-    (_match, id, attributes) => {
-      const canonical = canonicalId(id);
-      return `<h2 id="${canonical}"${attributes}><a class="rules-doc__anchor" href="#${canonical}">`;
+const html = computed(() => {
+  let sectionId = '';
+  return addHeadingAnchors(renderMarkdown(markdown.value)).replace(
+    /<h([23]) id="([^"]+)"([^>]*)><a class="rules-doc__anchor" href="#[^"]+">/g,
+    (_match, level, id, attributes) => {
+      if (level === '2') sectionId = canonicalId(id);
+      const heading = level === '2' ? sectionId : subsectionId(id, sectionId);
+      const aliases = level === '2'
+        ? sectionIds.find(([key]) => key === heading)?.slice(1)
+        : heading === 'season-pass-rewards' ? [] : subsectionByAlias.get(id);
+      const adjacentAnchors = (aliases ?? []).filter(alias => alias !== heading)
+        .map(alias => `<span id="${alias}" class="rules-doc__alias" aria-hidden="true"></span>`).join('');
+      return adjacentAnchors + `<h${level} id="${heading}"${attributes}><a class="rules-doc__anchor" href="#${heading}">`;
     }
-  )
-);
-
-function goBack() {
-  if (auth.user) {
-    router.push('/home');
-    return;
-  }
-  router.push('/');
-}
+  );
+});
 
 function scrollToSection(id) {
   sidebarOpen.value = false;
@@ -179,17 +238,22 @@ onUnmounted(() => observer?.disconnect());
   <div class="rules-layout" data-testid="rules-page">
     <header class="rules-layout__header">
       <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2.5 sm:px-8">
-        <button type="button" class="btn-ghost btn-sm" data-testid="rules-back" @click="goBack">
+        <router-link
+          :to="auth.user ? '/home' : publicPath('home', locale)"
+          class="btn-ghost btn-sm"
+          data-testid="rules-back"
+        >
           <AppIcon name="arrow-left" size="1rem" />
           {{ auth.user ? t('rules.backToGame') : t('rules.backHome') }}
-        </button>
+        </router-link>
 
         <p class="rules-layout__title">
           <BrandMark size="1.5rem" />
           {{ t('rules.pageTitle') }}
         </p>
 
-        <ThemeToggle class="ml-auto" />
+        <LocaleSwitcher class="ml-auto" />
+        <ThemeToggle />
 
         <button
           type="button"
@@ -240,31 +304,31 @@ onUnmounted(() => observer?.disconnect());
               :key="section.id"
               class="rules-layout__nav-group"
             >
-              <button
-                type="button"
+              <a
+                :href="'#' + section.id"
                 class="rules-layout__nav-link"
                 :class="{
                   'rules-layout__nav-link--active':
                     activeSectionId === section.id || activeParentId === section.id,
                 }"
                 :data-testid="`rules-nav-${section.id}`"
-                @click="scrollToSection(section.id)"
+                @click.prevent="scrollToSection(section.id)"
               >
                 {{ section.title.replace(/^\d+\.\s*/, '') }}
-              </button>
+              </a>
 
               <div v-if="section.children?.length" class="rules-layout__nav-children">
-                <button
+                <a
                   v-for="child in section.children"
                   :key="child.id"
-                  type="button"
+                  :href="'#' + child.id"
                   class="rules-layout__nav-link rules-layout__nav-link--child"
                   :class="{ 'rules-layout__nav-link--active': activeSectionId === child.id }"
                   :data-testid="`rules-nav-${child.id}`"
-                  @click="scrollToSection(child.id)"
+                  @click.prevent="scrollToSection(child.id)"
                 >
                   {{ child.title.replace(/^\d+\.\s*/, '') }}
-                </button>
+                </a>
               </div>
             </div>
           </nav>

@@ -7,6 +7,7 @@ import BrandMark from '../components/ui/BrandMark.vue';
 import ThemeToggle from '../components/ui/ThemeToggle.vue';
 import LocaleSwitcher from '../components/layout/LocaleSwitcher.vue';
 import GoogleSignInButton from '../components/auth/GoogleSignInButton.vue';
+import { publicPath } from '../publicPages.js';
 import { writeStoredLocale } from '../utils/localeStorage.js';
 import gateImage from '../assets/illustrations/village-gate.webp';
 
@@ -91,7 +92,7 @@ async function onGoogleCredential(idToken) {
         <ThemeToggle />
       </div>
       <div class="auth__card">
-        <router-link to="/" class="auth__brand" :aria-label="t('auth.backHome')">
+        <router-link :to="publicPath('home', locale)" class="auth__brand" :aria-label="t('auth.backHome')">
           <BrandMark size="1.5rem" class="text-vermilion" />
           <span>{{ t('app.name') }}</span>
         </router-link>
