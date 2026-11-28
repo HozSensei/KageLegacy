@@ -1,8 +1,10 @@
 <script setup>
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import BrandMark from '../ui/BrandMark.vue';
-import { publicPath } from '../../publicPages.js';
+import { publicPath, themeKinds } from '../../publicPages.js';
+import { themeCopy } from '../../content/themeCopy.js';
 import { useAuthStore } from '../../stores/auth';
 
 defineOptions({ name: 'SiteFooter' });
@@ -18,6 +20,7 @@ defineProps({
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
+const route = useRoute();
 const year = new Date().getFullYear();
 /** Injecté au build Docker (tag de release), vide en local. */
 const appVersion = (import.meta.env.VITE_APP_VERSION || '').trim();
@@ -62,6 +65,11 @@ const accountNote = computed(() => {
         <div class="site-footer__col">
           <p class="site-footer__heading">{{ t('footer.discover') }}</p>
           <router-link :to="publicPath('rules', locale)">{{ t('rules.link') }}</router-link>
+          <template v-if="route.meta.publicPage">
+            <router-link v-for="kind in themeKinds" :key="kind" :to="publicPath(kind, locale)">
+              {{ themeCopy[kind][locale].label }}
+            </router-link>
+          </template>
           <router-link to="/legal">{{ t('footer.legal') }}</router-link>
         </div>
         <div class="site-footer__col">

@@ -22,7 +22,7 @@ try {
     ];
   }
   function routeLinks(page) {
-    const entry = page.kind === 'home' ? 'src/views/LandingView.vue' : 'src/views/RulesView.vue';
+    const entry = page.kind === 'rules' ? 'src/views/RulesView.vue' : 'src/views/LandingView.vue';
     const styles = [...new Set(stylesFor(entry))]
       .filter(file => !template.includes(`href="/${file}"`));
     return [

@@ -1,8 +1,8 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { publicPath } from '../publicPages.js';
+import { publicPath, themeKinds } from '../publicPages.js';
 import { useAuthStore } from '../stores/auth';
 import BrandMark from '../components/ui/BrandMark.vue';
 import AppIcon from '../components/ui/AppIcon.vue';
@@ -13,6 +13,12 @@ import SlidePanel from '../components/layout/SlidePanel.vue';
 import LandingCardCarousel from '../components/landing/LandingCardCarousel.vue';
 import gateImage from '../assets/illustrations/village-gate.webp';
 import forestImage from '../assets/illustrations/forest-path.webp';
+import marketImage from '../assets/illustrations/market-square.webp';
+import officeImage from '../assets/illustrations/hub-office.webp';
+import bridgeImage from '../assets/illustrations/stone-bridge.webp';
+import bossImage from '../assets/illustrations/bg-boss.webp';
+import enemyImage from '../assets/illustrations/bg-ennemi.webp';
+import { themeCopy } from '../content/themeCopy.js';
 
 defineOptions({ name: 'LandingView' });
 
@@ -21,6 +27,16 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const menuOpen = ref(false);
+const themeKind = computed(() => route.meta.publicPage?.kind);
+const theme = computed(() => themeCopy[themeKind.value]?.[locale.value]);
+const relatedKinds = computed(() => themeKinds.filter(kind => kind !== themeKind.value));
+
+const themeArt = {
+  cards: { hero: marketImage, sections: [marketImage, enemyImage, officeImage] },
+  rpg: { hero: officeImage, sections: [gateImage, officeImage, marketImage] },
+  roguelite: { hero: forestImage, sections: [bridgeImage, marketImage, bossImage] },
+  multiplayer: { hero: bridgeImage, sections: [forestImage, enemyImage, gateImage] },
+};
 
 const features = [
   { key: 'talents', tone: 'leaf' },
@@ -55,13 +71,13 @@ async function playAsGuest() {
 </script>
 
 <template>
-  <div class="landing" data-testid="landing-page">
+  <div class="landing" :data-theme-kind="theme ? themeKind : undefined" data-testid="landing-page">
     <main>
       <!-- Hero : atmosphère + marque + CTA ; cartes qui débordent sur la section suivante -->
       <section class="landing__hero" data-testid="landing-hero">
         <div class="landing__hero-backdrop" aria-hidden="true">
           <div class="landing__hero-media">
-            <img class="landing__hero-image" :src="gateImage" alt="" decoding="async" fetchpriority="high" />
+            <img class="landing__hero-image" :src="theme ? themeArt[themeKind].hero : gateImage" alt="" decoding="async" fetchpriority="high" />
           </div>
           <div class="landing__hero-veil" />
         </div>
@@ -160,9 +176,9 @@ async function playAsGuest() {
         <div class="landing__hero-body">
           <div class="landing__hero-copy">
             <h1 class="t-display landing__title anim-rise">
-              {{ t('landing.title') }}
+              {{ theme?.heading ?? t('landing.title') }}
             </h1>
-            <p class="landing__lead anim-rise" style="--delay: 80ms">{{ t('landing.lead') }}</p>
+            <p class="landing__lead anim-rise" style="--delay: 80ms">{{ theme?.intro ?? t('landing.lead') }}</p>
             <div class="landing__actions anim-rise" style="--delay: 160ms">
               <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
                 {{ t('landing.resume') }}
@@ -189,64 +205,87 @@ async function playAsGuest() {
             <p v-if="auth.error" class="alert alert--error mt-4">{{ auth.error }}</p>
           </div>
 
-          <div class="landing__hero-cards anim-rise" style="--delay: 200ms">
+          <div v-if="!theme || themeKind === 'cards'" class="landing__hero-cards anim-rise" style="--delay: 200ms">
             <LandingCardCarousel :pool-size="9" :autoplay-ms="0" />
           </div>
         </div>
       </section>
 
-      <!-- Collection : image ~40 % à gauche (déborde sur les atouts) + texte plus bas à droite -->
-      <section class="landing__bridge">
-        <div class="landing__bridge-inner">
-          <figure class="landing__bridge-media" aria-hidden="true">
-            <img :src="forestImage" alt="" loading="lazy" decoding="async" />
-          </figure>
-          <header class="landing__bridge-copy">
-            <p class="landing__kicker">{{ t('landing.pillars.deck.kicker') }}</p>
-            <h2 class="page-title">{{ t('landing.pillars.deck.title') }}</h2>
-            <p class="landing__section-lead">{{ t('landing.pillars.deck.lead') }}</p>
-          </header>
-        </div>
-      </section>
-
-      <!-- Atouts : grille sans images plein écran -->
-      <section class="landing__features">
-        <div class="landing__features-inner">
-          <article
-            v-for="feature in features"
-            :key="feature.key"
-            class="landing__feature"
-            :data-tone="feature.tone"
-          >
-            <p class="landing__kicker">{{ t(`landing.pillars.${feature.key}.kicker`) }}</p>
-            <h2 class="t-heading">{{ t(`landing.pillars.${feature.key}.title`) }}</h2>
-            <p>{{ t(`landing.pillars.${feature.key}.lead`) }}</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- Première session -->
-      <section class="landing__session">
-        <div class="landing__pitch">
-          <p class="landing__pitch-kicker">{{ t('landing.asideTitle') }}</p>
-          <p class="landing__pitch-body">{{ t('landing.asideBody') }}</p>
-        </div>
-
-        <div class="landing__timeline">
-          <div class="section-head">
-            <span class="section-head__index">01</span>
-            <h2 class="section-head__title">{{ t('landing.timelineTitle') }}</h2>
-            <span class="section-head__rule" />
+      <div v-if="theme" class="landing__theme-sections">
+        <section
+          v-for="([heading, text], index) in theme.sections"
+          :key="heading"
+          class="landing__theme-section"
+        >
+          <img :src="themeArt[themeKind].sections[index]" alt="" loading="lazy" decoding="async" />
+          <div>
+            <h2 class="t-heading">{{ heading }}</h2>
+            <p class="landing__section-lead">{{ text }}</p>
           </div>
-          <p class="mt-3 text-ink-muted">{{ t('landing.timelineRealtime') }}</p>
-          <ol class="landing__steps">
-            <li v-for="(key, index) in timeline" :key="key" class="landing__step">
-              <span class="landing__step-index" aria-hidden="true">{{ index + 1 }}</span>
-              <p>{{ t(key) }}</p>
-            </li>
-          </ol>
-        </div>
-      </section>
+        </section>
+      </div>
+      <template v-else>
+        <!-- Collection : image ~40 % à gauche (déborde sur les atouts) + texte plus bas à droite -->
+        <section class="landing__bridge">
+          <div class="landing__bridge-inner">
+            <figure class="landing__bridge-media" aria-hidden="true">
+              <img :src="forestImage" alt="" loading="lazy" decoding="async" />
+            </figure>
+            <header class="landing__bridge-copy">
+              <p class="landing__kicker">{{ t('landing.pillars.deck.kicker') }}</p>
+              <h2 class="page-title">{{ t('landing.pillars.deck.title') }}</h2>
+              <p class="landing__section-lead">{{ t('landing.pillars.deck.lead') }}</p>
+            </header>
+          </div>
+        </section>
+
+        <!-- Atouts : grille sans images plein écran -->
+        <section class="landing__features">
+          <div class="landing__features-inner">
+            <article
+              v-for="feature in features"
+              :key="feature.key"
+              class="landing__feature"
+              :data-tone="feature.tone"
+            >
+              <p class="landing__kicker">{{ t(`landing.pillars.${feature.key}.kicker`) }}</p>
+              <h2 class="t-heading">{{ t(`landing.pillars.${feature.key}.title`) }}</h2>
+              <p>{{ t(`landing.pillars.${feature.key}.lead`) }}</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Première session -->
+        <section class="landing__session">
+          <div class="landing__pitch">
+            <p class="landing__pitch-kicker">{{ t('landing.asideTitle') }}</p>
+            <p class="landing__pitch-body">{{ t('landing.asideBody') }}</p>
+          </div>
+
+          <div class="landing__timeline">
+            <div class="section-head">
+              <span class="section-head__index">01</span>
+              <h2 class="section-head__title">{{ t('landing.timelineTitle') }}</h2>
+              <span class="section-head__rule" />
+            </div>
+            <p class="mt-3 text-ink-muted">{{ t('landing.timelineRealtime') }}</p>
+            <ol class="landing__steps">
+              <li v-for="(key, index) in timeline" :key="key" class="landing__step">
+                <span class="landing__step-index" aria-hidden="true">{{ index + 1 }}</span>
+                <p>{{ t(key) }}</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+      </template>
+
+      <nav class="landing__topics" :aria-label="t('footer.discover')">
+        <router-link v-if="theme" :to="publicPath('home', locale)">{{ t('nav.home') }}</router-link>
+        <router-link v-for="kind in relatedKinds" :key="kind" :to="publicPath(kind, locale)">
+          {{ themeCopy[kind][locale].label }}
+        </router-link>
+      </nav>
 
       <!-- CTA final -->
       <section class="landing__close">
@@ -1005,6 +1044,79 @@ async function playAsGuest() {
   .landing__hero-image {
     animation: none !important;
     transform: none !important;
+  }
+}
+
+.landing[data-theme-kind] .landing__title {
+  max-width: 19ch;
+  font-size: clamp(2.4rem, 6vw, 5.5rem);
+}
+
+.landing[data-theme-kind]:not([data-theme-kind='cards']) .landing__hero-body {
+  display: block;
+  max-width: 76rem;
+  padding-inline: var(--space-gutter);
+}
+
+.landing[data-theme-kind]:not([data-theme-kind='cards']) .landing__hero-copy {
+  width: min(48rem, 100%);
+  padding-inline: 0;
+}
+
+@media (max-width: 767px) {
+  .landing[data-theme-kind]:not([data-theme-kind='cards']) .landing__hero {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+}
+
+.landing__theme-sections {
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  width: min(72rem, 100%);
+  margin-inline: auto;
+  padding: clamp(2rem, 6vw, 5rem) var(--space-gutter);
+}
+
+.landing__theme-section {
+  display: grid;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+
+.landing__theme-section img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.landing__theme-section p {
+  margin-block: 0.75rem 0;
+}
+
+.landing__topics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  padding: 1.5rem var(--space-gutter);
+}
+
+.landing__topics a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 48rem) {
+  .landing__theme-section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .landing[data-theme-kind='rpg'] .landing__theme-section:nth-child(odd) img,
+  .landing[data-theme-kind='roguelite'] .landing__theme-section:nth-child(even) img,
+  .landing[data-theme-kind='multiplayer'] .landing__theme-section:first-child img {
+    order: 1;
   }
 }
 </style>

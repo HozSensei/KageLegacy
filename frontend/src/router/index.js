@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { publicPath } from '../publicPages.js';
+import { publicPath, themeKinds } from '../publicPages.js';
 import { publicRoutes } from './publicRoutes.js';
 import { readStoredLocale } from '../utils/localeStorage.js';
 import { useAuthStore } from '../stores/auth';
@@ -28,8 +28,14 @@ const BugReportView = () => import('../views/BugReportView.vue');
 
 const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior(to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
+    if (
+      themeKinds.includes(to.meta.publicPage?.kind) ||
+      (to.meta.publicPage?.kind === 'home' && themeKinds.includes(from.meta.publicPage?.kind))
+    ) {
+      return { top: 0 };
+    }
     if (to.meta.combatLayout) return { top: 0 };
     return false;
   },
