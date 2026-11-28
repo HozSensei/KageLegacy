@@ -53,7 +53,7 @@ const accountNote = computed(() => {
             <router-link to="/collection">{{ t('nav.collection') }}</router-link>
             <router-link to="/decks">{{ t('nav.decks') }}</router-link>
           </template>
-          <template v-else>
+          <template v-else-if="auth.checked">
             <router-link to="/register">{{ t('auth.register') }}</router-link>
             <router-link to="/login">{{ t('auth.login') }}</router-link>
             <router-link :to="homeTo">{{ t('footer.tryGuest') }}</router-link>
@@ -67,7 +67,7 @@ const accountNote = computed(() => {
         <div class="site-footer__col">
           <p class="site-footer__heading">{{ t('footer.account') }}</p>
           <router-link v-if="signedIn" to="/profil">{{ t('nav.profile') }}</router-link>
-          <p class="site-footer__note">{{ accountNote }}</p>
+          <p v-if="auth.checked" class="site-footer__note">{{ accountNote }}</p>
         </div>
       </div>
     </div>

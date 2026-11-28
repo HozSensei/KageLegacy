@@ -76,14 +76,22 @@ async function playAsGuest() {
             <router-link :to="publicPath('rules', locale)" class="landing__nav-link" data-testid="landing-rules-link">
               {{ t('rules.link') }}
             </router-link>
-            <router-link to="/login" class="landing__nav-link">{{ t('auth.login') }}</router-link>
-            <router-link to="/register" class="btn-secondary btn-sm landing__nav-register">{{
-              t('auth.register')
-            }}</router-link>
+            <router-link v-if="auth.user" to="/home" class="btn-secondary btn-sm">
+              {{ t('landing.resume') }}
+            </router-link>
+            <template v-else-if="auth.checked">
+              <router-link to="/login" class="landing__nav-link">{{ t('auth.login') }}</router-link>
+              <router-link to="/register" class="btn-secondary btn-sm landing__nav-register">
+                {{ t('auth.register') }}
+              </router-link>
+            </template>
             <ThemeToggle />
           </nav>
           <div class="landing__nav-mobile">
-            <router-link to="/login" class="landing__nav-link" data-testid="landing-login-mobile">
+            <router-link v-if="auth.user" to="/home" class="landing__nav-link">
+              {{ t('landing.resume') }}
+            </router-link>
+            <router-link v-else-if="auth.checked" to="/login" class="landing__nav-link" data-testid="landing-login-mobile">
               {{ t('auth.login') }}
             </router-link>
             <button
@@ -134,7 +142,10 @@ async function playAsGuest() {
                 >
                   {{ t('rules.link') }}
                 </router-link>
-                <router-link to="/register" class="landing-menu__link" @click="closeMenu">
+                <router-link v-if="auth.user" to="/home" class="landing-menu__link" @click="closeMenu">
+                  {{ t('landing.resume') }}
+                </router-link>
+                <router-link v-else-if="auth.checked" to="/register" class="landing-menu__link" @click="closeMenu">
                   {{ t('auth.register') }}
                 </router-link>
               </div>
@@ -153,20 +164,28 @@ async function playAsGuest() {
             </h1>
             <p class="landing__lead anim-rise" style="--delay: 80ms">{{ t('landing.lead') }}</p>
             <div class="landing__actions anim-rise" style="--delay: 160ms">
-              <button
-                type="button"
-                class="btn-primary btn-lg"
-                data-testid="landing-guest"
-                :disabled="auth.loading"
-                @click="playAsGuest"
-              >
-                {{ auth.loading ? t('auth.loading') : t('landing.playGuest') }}
-              </button>
-              <router-link to="/register" class="btn-ghost btn-lg landing__cta-ghost">
-                {{ t('landing.createAccount') }}
+              <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
+                {{ t('landing.resume') }}
               </router-link>
+              <template v-else-if="auth.checked">
+                <button
+                  type="button"
+                  class="btn-primary btn-lg"
+                  data-testid="landing-guest"
+                  :disabled="auth.loading"
+                  @click="playAsGuest"
+                >
+                  {{ auth.loading ? t('auth.loading') : t('landing.playGuest') }}
+                </button>
+                <router-link to="/register" class="btn-ghost btn-lg landing__cta-ghost">
+                  {{ t('landing.createAccount') }}
+                </router-link>
+              </template>
+              <p v-else class="landing__session-status" role="status" data-testid="landing-session-status">
+                {{ t('landing.checkingSession') }}
+              </p>
             </div>
-            <p class="landing__hint anim-rise" style="--delay: 220ms">{{ t('landing.guestHint') }}</p>
+            <p v-if="auth.checked && !auth.user" class="landing__hint anim-rise" style="--delay: 220ms">{{ t('landing.guestHint') }}</p>
             <p v-if="auth.error" class="alert alert--error mt-4">{{ auth.error }}</p>
           </div>
 
@@ -233,19 +252,27 @@ async function playAsGuest() {
       <section class="landing__close">
         <div class="landing__close-inner">
           <h2 class="t-display landing__close-title">{{ t('landing.closeTitle') }}</h2>
-          <p class="landing__close-lead">{{ t('landing.closeLead') }}</p>
+          <p class="landing__close-lead">{{ t(auth.checked && !auth.user ? 'landing.closeLead' : 'landing.resumeLead') }}</p>
           <div class="landing__actions">
-            <button
-              type="button"
-              class="btn-primary btn-lg"
-              :disabled="auth.loading"
-              @click="playAsGuest"
-            >
-              {{ auth.loading ? t('auth.loading') : t('landing.playGuest') }}
-            </button>
-            <router-link to="/register" class="btn-ghost btn-lg landing__cta-ghost">
-              {{ t('landing.createAccount') }}
+            <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
+              {{ t('landing.resume') }}
             </router-link>
+            <template v-else-if="auth.checked">
+              <button
+                type="button"
+                class="btn-primary btn-lg"
+                :disabled="auth.loading"
+                @click="playAsGuest"
+              >
+                {{ auth.loading ? t('auth.loading') : t('landing.playGuest') }}
+              </button>
+              <router-link to="/register" class="btn-ghost btn-lg landing__cta-ghost">
+                {{ t('landing.createAccount') }}
+              </router-link>
+            </template>
+            <p v-else class="landing__session-status" aria-hidden="true">
+              {{ t('landing.checkingSession') }}
+            </p>
           </div>
         </div>
       </section>
@@ -579,6 +606,12 @@ async function playAsGuest() {
   align-items: center;
   gap: 0.65rem;
   margin-top: 1.5rem;
+}
+
+.landing__session-status {
+  display: grid;
+  min-height: 3rem;
+  align-items: center;
 }
 
 .landing__cta-ghost {

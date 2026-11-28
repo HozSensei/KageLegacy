@@ -44,7 +44,7 @@ Appliquer le plan de [ACQ-001-AUDIT.md](ACQ-001-AUDIT.md), avec les décisions s
 - Branche dédiée et PR ; mettre à jour le suivi. Aucun déploiement ni fusion sans accord. ACQ-003 à ACQ-005 hors périmètre.
 
 ### ACQ-002.1 — Navigation publique des joueurs authentifiés
-Statut : VALIDÉ — correction autorisée par le propriétaire.
+Statut : EN REVUE — correction implémentée sur la branche dédiée.
 
 Après déploiement de la PR #315, le propriétaire constate qu'un joueur connecté visitant /fr/ voit la landing puis est redirigé vers /home après environ une seconde. Supprimer cette redirection automatique plutôt que l'accélérer.
 
@@ -90,3 +90,7 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - **Après déploiement autorisé** — Vérifier dans Search Console la lecture du sitemap, les canoniques, la couverture FR/EN et les 404. Contrôler l’aperçu WebP sur les plateformes de partage et suivre les Web Vitals de terrain lorsque le volume le permettra. ACQ-003 à ACQ-005 restent des propositions.
 
 - 28 novembre 2026 — PR #315 fusionnée ; déploiement signalé par le propriétaire (non vérifié indépendamment). ACQ-002.1 validée suite à la redirection publique indésirable constatée en production.
+
+- 28 novembre 2026 — **ACQ-002.1 implémentée sur `codex/acq-002-1`.** Les accueils et les règles restent accessibles aux joueurs connectés. Les accueils proposent « Reprendre ma partie » / « Resume playing » vers `/home` après résolution d’une session valide. Les actions invité et inscription sont absentes du HTML prérendu et de l’interface tant que la session est en cours de vérification. Le texte neutre réserve la place du CTA. Une erreur ou un délai de huit secondes termine la vérification. Le point d’entrée invité réutilise une session valide si le navigateur en possède déjà une.
+- **Fichiers ACQ-002.1** — Bootstrap et store de session, landing, pied de page et traductions FR/EN sous `frontend/src/`, contrôle SEO dans `frontend/scripts/check-public-http.mjs`, route d’authentification et test d’intégration dans `backend/src/routes/auth.js` et `backend/scripts/testPlayerCharacter.js`.
+- **Tests ACQ-002.1** — Build Vite, ESLint et 91 tests frontend, contrôle HTTP SEO sur Nginx local, suites backend `test:player-character` et `test:guest-cleanup`. Chromium à 320 et 1 440 px sur MySQL isolé a couvert l’accès direct et la navigation client FR/EN, les sessions anonyme, connectée, invitée et expirée, une réponse lente, une erreur réseau et le délai maximal. Contrôles du CTA sans flash, du maintien de l’URL, de la reprise vers le hub ou la création de personnage et des redirections login/register. La réutilisation du même compte et de la même session est couverte par le test d’intégration. Vérifications effectuées en local, sur la configuration Nginx de production et une API de test. La validation en production reste à faire après un déploiement autorisé.

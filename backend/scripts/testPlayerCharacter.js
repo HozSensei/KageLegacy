@@ -360,6 +360,16 @@ async function testProfileRoutes() {
       body: { language: 'en' },
     });
     userIds.push(guest.json.user.id);
+    for (const session of [signup, guest]) {
+      const current = await request('GET', '/api/auth/me', 200, { cookie: session.cookie });
+      const reused = await request('POST', '/api/auth/guest', 200, {
+        cookie: session.cookie,
+        body: { language: 'fr' },
+      });
+      strictAssert.deepEqual(reused.json.user, session.json.user);
+      strictAssert.deepEqual(reused.json.profile, current.json.profile);
+      strictAssert.equal(reused.cookie, undefined);
+    }
     const cookie = guest.cookie;
     await request('POST', '/api/player/create', 201, {
       cookie,

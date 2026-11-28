@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { readApiError, parseApiResponse } from '../utils/http.js';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
+const SESSION_TIMEOUT_MS = 8000;
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null);
@@ -17,7 +18,10 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true;
     error.value = null;
     try {
-      const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
+      const res = await fetch(`${API_BASE}/api/auth/me`, {
+        credentials: 'include',
+        signal: AbortSignal.timeout(SESSION_TIMEOUT_MS),
+      });
       if (res.status === 401) {
         user.value = null;
         profile.value = null;
@@ -127,6 +131,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function loginAsGuest({ language = 'fr' } = {}) {
+    if (user.value) return true;
+    if (!checked.value || loading.value) return false;
     loading.value = true;
     error.value = null;
     try {
