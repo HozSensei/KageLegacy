@@ -1,7 +1,7 @@
 import { analyticsPool, purgeAnalytics } from '../src/services/acquisitionAnalytics.js';
 
 try {
-  await purgeAnalytics();
+  if (!(await purgeAnalytics())) process.exitCode = 1;
 } finally {
   await analyticsPool.end();
 }

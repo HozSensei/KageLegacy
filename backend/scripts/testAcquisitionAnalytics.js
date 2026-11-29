@@ -319,6 +319,20 @@ try {
   assert.deepEqual((await query('SELECT guests, converted FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort]))[0],
     { guests: 100, converted: 10 });
   assert.equal((await query('SELECT * FROM acq_guest_expiry_totals WHERE cohort_day = ?', [clock.cohort])).length, 0);
+  // The conversion window is complete, but an expiry can still lose its contribution before sealing.
+  await query('DELETE FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort]);
+  await query('UPDATE acq_cohort_cursor SET sealed_through = UTC_DATE() - INTERVAL 9 DAY');
+  await query(`INSERT INTO acq_operational_hour (hour_start, incomplete) VALUES (UTC_DATE(), TRUE)`);
+  try {
+    await purgeAnalytics();
+    assert.equal((await query('SELECT 1 FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort])).length, 0);
+    const [cursor] = await query('SELECT 1 FROM acq_cohort_cursor WHERE sealed_through = ?', [clock.cohort]);
+    assert.ok(cursor);
+  } finally {
+    await query('DELETE FROM acq_operational_hour WHERE hour_start = UTC_DATE() AND incomplete');
+  }
+  await query('UPDATE acq_cohort_cursor SET sealed_through = UTC_DATE() - INTERVAL 9 DAY');
+  await purgeAnalytics();
   for (const id of fixtureIds.slice(0, 10)) await query('DELETE FROM users WHERE id = ?', [id]);
   await purgeAnalytics();
   assert.equal((await query('SELECT converted / guests AS rate FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort]))[0].rate, '0.1000');

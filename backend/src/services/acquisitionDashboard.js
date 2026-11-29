@@ -38,9 +38,27 @@ export async function sealAcquisitionDashboard(db) {
        WHERE id = 1`,
     );
   } else if (window.mature) {
-    await sealPublicWeek(db, cursor.weekStart);
-    const [rows] = await db.execute(
-      `SELECT (c.owner_id IS NOT NULL) AS \`character\`, (s.owner_id IS NOT NULL) AS started,
+    // A late loss can affect source rows after the cohort's observation window.
+    const [[loss]] = await db.execute(
+      'SELECT EXISTS (SELECT 1 FROM acq_operational_hour WHERE hour_start >= ? AND incomplete) AS detected',
+      [cursor.weekStart],
+    );
+    if (!loss.detected) await sealWeek(db, cursor.weekStart);
+    await db.execute('UPDATE acq_dashboard_cursor SET next_week = next_week + INTERVAL 7 DAY WHERE id = 1');
+  }
+
+  try {
+    await db.execute('DELETE FROM acq_public_week WHERE week_start <= UTC_DATE() - INTERVAL 180 DAY');
+  } catch (error) {
+    if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
+  }
+  await db.execute('DELETE FROM acq_permanent_week WHERE week_start <= UTC_DATE() - INTERVAL 180 DAY');
+}
+
+async function sealWeek(db, start) {
+  await sealPublicWeek(db, start);
+  const [rows] = await db.execute(
+    `SELECT (c.owner_id IS NOT NULL) AS \`character\`, (s.owner_id IS NOT NULL) AS started,
               f.outcome, (d1.owner_id IS NOT NULL) AS day1, (d7.owner_id IS NOT NULL) AS day7,
               COUNT(*) AS accounts
          FROM acq_account a
@@ -57,23 +75,13 @@ export async function sealAcquisitionDashboard(db) {
         WHERE a.cohort_day >= ? AND a.cohort_day < DATE_ADD(?, INTERVAL 7 DAY)
           AND a.created_kind = 'permanent'
         GROUP BY 1, 2, 3, 4, 5`,
-      [cursor.weekStart, cursor.weekStart],
-    );
-    if (rows.length) {
-      const metrics = summarizePermanentWeek(rows);
-      await db.execute('INSERT INTO acq_permanent_week (week_start, metrics) VALUES (?, ?)', [
-        cursor.weekStart, metrics && JSON.stringify(metrics),
-      ]);
-    }
-    await db.execute('UPDATE acq_dashboard_cursor SET next_week = next_week + INTERVAL 7 DAY WHERE id = 1');
-  }
-
-  try {
-    await db.execute('DELETE FROM acq_public_week WHERE week_start <= UTC_DATE() - INTERVAL 180 DAY');
-  } catch (error) {
-    if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
-  }
-  await db.execute('DELETE FROM acq_permanent_week WHERE week_start <= UTC_DATE() - INTERVAL 180 DAY');
+    [start, start],
+  );
+  if (!rows.length) return;
+  const metrics = summarizePermanentWeek(rows);
+  await db.execute('INSERT INTO acq_permanent_week (week_start, metrics) VALUES (?, ?)', [
+    start, metrics && JSON.stringify(metrics),
+  ]);
 }
 
 export async function readAcquisitionDashboard(db, days, operationalStart) {

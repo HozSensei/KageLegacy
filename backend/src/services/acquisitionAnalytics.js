@@ -368,17 +368,20 @@ async function flagPurgeFailure() {
 }
 
 export async function purgeAnalytics() {
+  let complete = true;
   try {
     await transaction(async db => {
       await lockGuestCohorts(db);
       await sealAcquisitionDashboard(db);
     });
   } catch {
+    complete = false;
     await flagPurgeFailure();
   }
   try {
     await sealGuestCohorts();
   } catch {
+    complete = false;
     await flagPurgeFailure();
   }
   // Data expiration must also run when either aggregate is unavailable.
@@ -403,6 +406,7 @@ export async function purgeAnalytics() {
       await db.execute('DELETE FROM acq_browser WHERE granted_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
     }
   });
+  return complete;
 }
 
 async function sealGuestCohorts() {
@@ -416,6 +420,9 @@ async function sealGuestCohorts() {
       SELECT DATE(first_observed_at), COUNT(*), 0 FROM acq_expired_activation
        WHERE DATE(first_observed_at) > ? AND DATE(first_observed_at) <= UTC_DATE() - INTERVAL 8 DAY
        GROUP BY DATE(first_observed_at)` : '';
+    const coverageGuard = installed.present ? `
+       AND NOT EXISTS (SELECT 1 FROM acq_operational_hour h
+         WHERE h.hour_start >= counts.cohort_day AND h.incomplete)` : '';
     await db.execute(
       `INSERT INTO acq_guest_cohort (cohort_day, guests, converted)
        SELECT cohort_day, SUM(guests), SUM(converted) FROM (
@@ -431,7 +438,7 @@ async function sealGuestCohorts() {
          ${expired}
        ) AS counts
        GROUP BY cohort_day
-       HAVING SUM(converted) >= 10 AND SUM(guests) - SUM(converted) >= 10`,
+       HAVING SUM(converted) >= 10 AND SUM(guests) - SUM(converted) >= 10${coverageGuard}`,
       [cursor.sealed_through, cursor.sealed_through, ...(installed.present ? [cursor.sealed_through] : [])],
     );
     await db.execute(

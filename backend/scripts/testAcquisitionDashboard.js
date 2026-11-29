@@ -124,6 +124,13 @@ try {
     delete process.env.ACQUISITION_ANALYTICS_ENABLED;
   }
   assert.equal((await read()).incomplete, true);
+  await query('DELETE FROM acq_permanent_week WHERE week_start = ?', [fixtureWeek]);
+  await query('UPDATE acq_dashboard_cursor SET next_week = ? WHERE id = 1', [fixtureWeek]);
+  await purgeAnalytics();
+  assert.equal((await query('SELECT 1 FROM acq_permanent_week WHERE week_start = ?', [fixtureWeek])).length, 0,
+    'A loss after the observation window and before sealing suppresses the aggregate');
+  const [cursor] = await query('SELECT 1 FROM acq_dashboard_cursor WHERE next_week = DATE_ADD(?, INTERVAL 7 DAY)', [fixtureWeek]);
+  assert.ok(cursor, 'The invalid cohort must not be recomputed later');
   console.log(`Dashboard guard, UTC windows and concurrent sealing passed in ${Date.now() - before} ms after fixtures.`);
 } finally {
   if (users.length) await query('DELETE FROM users WHERE id IN (' + users.map(() => '?').join(',') + ')', users);
