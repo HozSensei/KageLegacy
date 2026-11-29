@@ -97,6 +97,15 @@ Le propriétaire a constaté sur les pages déployées un hero trop haut avec vi
 - Vérifier visuellement les quatre thèmes FR/EN à 320, 390, 768 et 1440 px, sans débordement ni titre masqué, avec et sans JS ; tester navigation et CTA. Fournir des captures pleine page des quatre thèmes sur mobile et desktop (au minimum FR, vérifier EN également), accessibles au propriétaire pour revue. Comparer poids public avant/après et documenter limites. Ne pas déclarer la validation visuelle acquise sans revue du propriétaire.
 - Branche dédiée depuis main si PR #317 fusionnée, sinon poursuivre sa branche/PR en intégrant la présente demande. Aucun déploiement ni fusion sans accord. ACQ-004/005 hors périmètre.
 
+### ACQ-003.1 — Complément de revue visuelle
+Statut : VALIDÉ — corrections ciblées après revue des captures de la PR #318. Ces directives priment sur les orientations précédentes en cas de contradiction.
+
+- Missions : remplacer le diagramme horizontal par un parcours vertical immersif, ligne centrale progressive au scroll, étapes alternées gauche/droite sur desktop, ligne à gauche et contenu à droite sur mobile. Représenter le combat initial, le colporteur, le carrefour avec véritable bifurcation courte/longue, les rencontres et le boss selon les règles existantes. Intégrer les explications de ressources et risques aux étapes plutôt que les répéter ailleurs. Exploiter les vrais visuels, cartes, objets et aperçus de combat, fond topographique discret. Animation légère au scroll (fondu/déplacement, progression de ligne), contenu intégral visible sans JS et en mouvement réduit ; aucun scroll forcé.
+- Multijoueur : priorité au PvE coopératif (environ 70 % de la page), dès le H1, hero et accroches FR/EN. Montrer la préparation à deux, les decks et le déroulement réel des missions coopératives. Utiliser les véritables interfaces/visuels de combat coopératif et PvP, via captures optimisées ou composants de présentation fidèles avec données fictives ; remplacer le faux visuel VS et éviter les interfaces inventées. PvP asynchrone et prestige en sections secondaires. Ne pas promettre de mécaniques non disponibles.
+- RPG : supprimer le pseudo-élément incliné .rpg-profile::before derrière la fiche personnage ; conserver la fiche réelle et la progression en escalier. Enrichir les trois villages avec leurs illustrations propres si disponibles. Sélection de profils fictifs facultative, sans complexité excessive.
+- Cartes : conserver le hero en éventail et le reste de la page ; rendre le combo Lance de foudre → Frappe opportuniste plus explicite visuellement (liaison/flèche, état Vulnérable, exploitation, animation légère facultative), sans inventer d'effets.
+- Préserver les acquis SEO, CTA, responsive, accessibilité, performances et contenu bilingue. Refaire les captures pleine page desktop/mobile des quatre thèmes, vérifier FR/EN et les résolutions déjà exigées, relancer les contrôles pertinents et documenter les résultats. Pas de refonte générale ni ACQ-004/005. Si PR #318 ouverte, poursuivre sa branche et intégrer ce complément depuis main en conservant son suivi ; sinon nouvelle branche depuis main. Aucune fusion ni déploiement sans accord.
+
 ### ACQ-004 — Catalogue public
 Statut : PROPOSITION.
 Évaluer des pages de cartes indexables alimentées par le catalogue existant, sans exposer de données privées.
@@ -140,3 +149,5 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - **Limites ACQ-003** — À 320 px, le débordement horizontal des deux pages de règles est identique à celui mesuré sur `main` (386 px de largeur de contenu en FR, 371 px en EN avec le navigateur testé). Les contrôles ont utilisé le build local, Nginx et le backend en configuration de production. Les contrôles d'indexation et d'aperçu de partage en production restent à effectuer après un déploiement autorisé.
 
 - 29 novembre 2026 — ACQ-003.1 validée par le propriétaire après revue des captures des landing pages. La fiche personnage personnalisable existante doit être exploitée pour la page RPG. Priorité à la qualité visuelle avant les prochaines demandes d'acquisition.
+
+- 29 novembre 2026 — Revue des captures ACQ-003.1 : corrections ciblées validées (timeline verticale, priorité coopération et vrais combats, fiche RPG sans rectangle incliné, villages et combo). Validation visuelle finale en attente.
