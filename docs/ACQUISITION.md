@@ -57,7 +57,7 @@ Après déploiement de la PR #315, le propriétaire constate qu'un joueur connec
 - Branche dédiée, PR, compte rendu des tests et limites. Aucun déploiement ni fusion sans accord. ACQ-003 à ACQ-005 hors périmètre.
 
 ### ACQ-003 — Landing pages thématiques
-Statut : EN REVUE — quatre landing pages thématiques bilingues (huit URL) sur `codex/acq-003`.
+Statut : IMPLÉMENTÉ — PR #317 fusionnée ; validation visuelle refusée, correction ACQ-003.1.
 
 | FR | EN | Angle éditorial |
 | --- | --- | --- |
@@ -73,6 +73,29 @@ Statut : EN REVUE — quatre landing pages thématiques bilingues (huit URL) sur
 - Intégrer au registre SEO et au prérendu existants : HTML complet sans JS, lang, title, description, canonical, hreflang réciproques, x-default cohérent, Open Graph, sitemap (12 URL indexables au total si les quatre existantes restent inchangées). Liens FR/EN équivalents et navigation depuis accueil/footer, sans pages orphelines.
 - Tests : build, suites existantes, contrôles HTTP SEO étendus aux huit URL, navigation directe et client, liens et images, 404, mobile 320 px et desktop, CTA anonyme/connecté/invité et absence de régression des quatre pages existantes. Documenter résultats et limites, joindre captures si possible.
 - Branche dédiée et PR ; aucune fusion ni déploiement sans accord. ACQ-004 et ACQ-005 hors périmètre.
+
+### ACQ-003.1 — Refonte visuelle et éditoriale des landing pages
+Statut : VALIDÉ — correction prioritaire avant ACQ-004/005.
+
+Le propriétaire a constaté sur les pages déployées un hero trop haut avec vide après le CTA, une rupture de couleur de fond, un début de section masqué, des compositions répétitives image/texte, des paysages réutilisés sans rapport avec les mécaniques et des textes trop courts. ACQ-003 est techniquement réalisée mais sa qualité visuelle n'est pas acceptée. Ne pas se limiter à ajuster les marges ou remplacer les images.
+
+**Direction commune**
+- Conserver identité Kagekuni, header/footer, palette, typographies et CTA existants ; préserver l'accueil principal et les règles hors correction de régression. Mutualiser les primitives, pas une composition unique. Créer quatre compositions réellement distinctes, chacune bilingue.
+- Hero dimensionné par son contenu, sans emplacement vide hérité du carrousel ; transition continue vers le fond suivant, aucun chevauchement involontaire, titres entièrement visibles. Vérifier aussi les hauteurs intermédiaires et le défilement.
+- Exploiter les véritables assets et composants du jeu : cartes complètes avec effets lisibles, portraits, emblèmes, insignes, icônes, interfaces et fiche personnage. Réserver les paysages à l'immersion ; éviter les répétitions gratuites et le bureau administratif pour illustrer les mécaniques. Préférer des compositions graphiques riches (superpositions, typographie expressive, stepper, timeline, slider, carte topographique) aux trois rangées image/texte identiques. Ne pas ajouter des sections uniquement pour remplir.
+- Textes FR/EN plus immersifs, concrets, orientés bénéfices joueur ; conserver un H1 explicite et des mots-clés naturels. Pas de chiffres, rangs, fonctionnalités ou promesses inventés.
+
+**Compositions attendues**
+- Cartes : éventail de véritables cartes superposées, familles et raretés réellement disponibles, carrousel ou sélection de techniques, démonstration d'un combo réel avec état puis exploitation, collection et amélioration. Ne pas afficher des cartes dont la description est vide si elles sont censées démontrer une mécanique.
+- RPG : mettre en valeur la fiche personnage personnalisable existante (capture fournie par le propriétaire : portrait, nom, rang, niveau, village, titre, fond personnalisé, affinité, statistiques taijutsu/ninjutsu/genjutsu/médecine, PV, armure et chakra). Réutiliser le véritable composant ou extraire une présentation pure compatible avec le prérendu, alimentée par un personnage fictif cohérent et explicitement présenté comme exemple ; aucune donnée de compte réel, requête privée ou dépendance à la session. La fiche peut devenir le visuel principal du hero, avec une composition superposée et éventuellement une sélection de profils prédéfinis. Montrer ensuite une progression ascendante avec les vrais rangs/insignes et portraits, puis un aperçu pertinent des talents et du choix du village. Ne pas modifier le fonctionnement de la fiche privée.
+- Roguelite : carte de mission à embranchements inspirée du vrai jeu, tracés topographiques, nœuds et choix, ressources, rencontres et boss. Démonstration légère facultative, clairement illustrative et fidèle aux règles ; pas de nouveau moteur de jeu.
+- Multijoueur : composition de confrontation (diagonale, emblèmes et portraits, decks opposés, VS), coopération illustrée par un groupe de ninjas ou un aperçu de salon, prestige des villages avec exemple de classement explicitement fictif si utilisé. Distinguer coopération et duel asynchrone.
+
+**Contraintes et acceptation**
+- Interactions légères et accessibles : clavier, focus, contrôle des sliders, mouvement réduit, pas de lecture automatique incontrôlable. Contenu essentiel et liens présents dans le HTML sans JS ; aucune dépendance à un service externe. Préserver performances, optimiser images et chargement, éviter d'importer les stores/API privés dans le bundle public.
+- Préserver les 12 URL, canonical/hreflang/x-default, sitemap, robots, Open Graph, statuts HTTP et CTA de session ACQ-002.1. Tester build, lint, suites pertinentes et contrôles HTTP SEO existants.
+- Vérifier visuellement les quatre thèmes FR/EN à 320, 390, 768 et 1440 px, sans débordement ni titre masqué, avec et sans JS ; tester navigation et CTA. Fournir des captures pleine page des quatre thèmes sur mobile et desktop (au minimum FR, vérifier EN également), accessibles au propriétaire pour revue. Comparer poids public avant/après et documenter limites. Ne pas déclarer la validation visuelle acquise sans revue du propriétaire.
+- Branche dédiée depuis main si PR #317 fusionnée, sinon poursuivre sa branche/PR en intégrant la présente demande. Aucun déploiement ni fusion sans accord. ACQ-004/005 hors périmètre.
 
 ### ACQ-004 — Catalogue public
 Statut : PROPOSITION.
@@ -115,3 +138,5 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - **Fichiers ACQ-003** — Contenus dans `frontend/src/content/themeCopy.js`, mise en page dans `frontend/src/views/LandingView.vue`, liens dans `frontend/src/components/layout/SiteFooter.vue`, routes et navigation dans `frontend/src/router/`. Registre SEO dans `frontend/src/publicPages.js`, génération et contrôles HTTP dans `frontend/scripts/`, service des pages et redirection des barres finales dans `docker/nginx.conf`. Le sitemap contient douze URL. Pour chaque nouveau thème, `x-default` pointe vers la version française.
 - **Tests ACQ-003** — Build Vite, lint frontend et backend, 91 tests frontend, suites backend `test:unit`, `test:combat-engine` et `test:player-character`, contrôle HTTP sur Nginx local et API réelle. Vérification des douze URL prérendues, métadonnées, liens FR/EN, illustrations, sitemap, redirections, 404, noindex et proxy API. Chromium à 320 et 1 440 px a vérifié l’accès direct, le rendu sans JavaScript, l’hydratation, la navigation client et le changement de langue. Les états anonyme, connecté et invité ont été simulés sur les huit pages, ainsi qu’une session lente et la restitution du focus au clavier sur mobile. Sur MySQL isolé, Chromium a couvert les CTA invité et inscription en FR et EN, l'accès public avec session et la reprise vers le wizard puis le hub.
 - **Limites ACQ-003** — À 320 px, le débordement horizontal des deux pages de règles est identique à celui mesuré sur `main` (386 px de largeur de contenu en FR, 371 px en EN avec le navigateur testé). Les contrôles ont utilisé le build local, Nginx et le backend en configuration de production. Les contrôles d'indexation et d'aperçu de partage en production restent à effectuer après un déploiement autorisé.
+
+- 29 novembre 2026 — ACQ-003.1 validée par le propriétaire après revue des captures des landing pages. La fiche personnage personnalisable existante doit être exploitée pour la page RPG. Priorité à la qualité visuelle avant les prochaines demandes d'acquisition.
