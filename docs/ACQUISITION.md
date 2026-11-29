@@ -139,6 +139,10 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - 29 novembre 2026 — **En revue sur la PR #318.** Les deux prototypes validés servent de référence de composition. Le rendu public utilise les fiches et jauges de combat, intentions, cartes, objets et blocs de sélection du jeu, alimentés par des données locales. Le parcours illustre une mission B et précise les rangs concernés par les boss. [Captures, inventaire des composants et assets, écarts et validation](acq-003-1-prototypes/README.md).
 - Les pages RPG et Cartes et l’accueil conservent leur composition. Ce lot est soumis à revue graphique et technique.
 
+### Finitions graphiques Multijoueur et Missions
+
+- 29 novembre 2026 — **En revue finale sur la PR #318.** Heroes sans panneau englobant, fiches complètes et mains de cinq cartes, étapes coopératives numérotées, séparateur VS natif et villages mis en valeur. La timeline conserve son tracé doré et se termine par une scène panoramique du boss de rang B. [Captures FR/EN et vérifications](acq-003-1-finitions/README.md).
+
 ### Historique
 - Initialisation : ACQ-001 prête pour audit ; ACQ-002 à ACQ-005 non validées. Aucun changement applicatif effectué.
 - 28 novembre 2026 — **ACQ-001, audit réalisé.** [Rapport et plan priorisé](ACQ-001-AUDIT.md). La landing publique est `/`. En production, le HTML brut ne contient aucun contenu de page et les URL robots/sitemap renvoient le shell SPA. Le rapport recommande le prérendu statique des pages publiques FR/EN.

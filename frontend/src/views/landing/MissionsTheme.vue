@@ -19,7 +19,8 @@ import './prototypeLanding.css';
 const { locale, t } = useI18n();
 const copy = computed(() => themeCopy.roguelite[locale.value]);
 const fr = computed(() => locale.value === 'fr');
-const hand = [themeCards[2], themeCards[1]];
+const hand = [themeCards[3], themeCards[2], themeCards[1], themeCards[0], themeCards[4]];
+const openingCards = [themeCards[2], themeCards[1]];
 const mission = { rank: 'B', slug: 'mission-rank-b', encounterCount: 5 };
 const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
 </script>
@@ -41,7 +42,7 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
             <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 28 }" /></template>
           </CombatFighter>
         </div>
-        <PreviewFan :cards="hand" />
+        <PreviewFan :cards="hand" class="preview-fan--hand" />
       </figure>
     </template>
 
@@ -83,7 +84,7 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
                 <CombatFighter :fighter="scout" :background-src="enemyArt" :role-label="fr ? 'Adversaire' : 'Enemy'" variant="enemy">
                   <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 28 }" /></template>
                 </CombatFighter>
-                <PreviewFan :cards="hand" />
+                <PreviewFan :cards="openingCards" />
               </div>
             </div>
           </li>
@@ -123,9 +124,11 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
 
           <li class="route-stage route-stage--boss">
             <span class="route-stage__pin"><AppIcon name="pvp" /></span>
-            <div class="route-stage__body">
-              <h3>{{ copy.boss[0] }}</h3>
-              <p>{{ copy.boss[1] }}</p>
+            <div class="route-stage__body" :style="{ '--boss-art': `url(${bossArt})` }">
+              <div class="route-stage__boss-copy">
+                <h3>{{ copy.boss[0] }}</h3>
+                <p>{{ copy.boss[1] }}</p>
+              </div>
               <CombatFighter :fighter="warden" :background-src="bossArt" :role-label="fr ? 'Boss de rang B' : 'Rank B boss'" variant="enemy">
                 <template #aside><IntentDisplay :intent="{ type: 'defend', block: 8 }" /></template>
               </CombatFighter>
@@ -135,7 +138,7 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
       </div>
     </section>
 
-    <section class="prototype-wrap prototype-section prototype-split">
+    <section class="prototype-wrap prototype-section prototype-split mission-collection">
       <div>
         <h2>{{ fr ? 'De la mission à ton deck.' : 'From mission to deck.' }}</h2>
         <p>{{ fr ? 'Une mission réussie rapporte de l’expérience et des ryos. Elle peut aussi te donner une carte à ajouter à ta collection.' : 'A successful mission earns experience and ryos. It can also award a card for your collection.' }}</p>

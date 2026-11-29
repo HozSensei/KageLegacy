@@ -20,7 +20,8 @@ const { locale, t } = useI18n();
 const copy = computed(() => themeCopy.multiplayer[locale.value]);
 const fr = computed(() => locale.value === 'fr');
 const mission = { rank: 'D', slug: 'mission-rank-d', encounterCount: 4 };
-const hand = [themeCards[2], themeCards[0], themeCards[1]];
+const hand = [themeCards[3], themeCards[2], themeCards[0], themeCards[1], themeCards[4]];
+const deckFan = [themeCards[2], themeCards[0], themeCards[1]];
 </script>
 
 <template>
@@ -41,7 +42,7 @@ const hand = [themeCards[2], themeCards[0], themeCards[1]];
             <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 26 }" target-label="Akiha" /></template>
           </CombatFighter>
         </div>
-        <PreviewFan :cards="hand" />
+        <PreviewFan :cards="hand" class="preview-fan--hand" />
       </figure>
     </template>
 
@@ -52,11 +53,11 @@ const hand = [themeCards[2], themeCards[0], themeCards[1]];
       </header>
       <ol class="coop-steps">
         <li>
-          <h3>{{ fr ? 'Créez votre salon' : 'Open a room' }}</h3>
+          <h3><span class="coop-step-number" aria-hidden="true">01</span>{{ fr ? 'Créez votre salon' : 'Open a room' }}</h3>
           <MissionSelectionCard :mission="mission" :title="fr ? 'Mission — rang D' : 'Mission — rank D'" :path-summary="t('combat.branchedPathMeta', { short: 3, long: 4 })" />
         </li>
         <li>
-          <h3>{{ fr ? 'Préparez vos ressources' : 'Pack your supplies' }}</h3>
+          <h3><span class="coop-step-number" aria-hidden="true">02</span>{{ fr ? 'Préparez vos ressources' : 'Pack your supplies' }}</h3>
           <p>{{ t('combat.pouchPanelSummary', { ryos: 100, items: 2 }) }}</p>
           <div class="preview-items">
             <ItemBlock item="heal_bandage" name="Bandage" compact />
@@ -64,7 +65,7 @@ const hand = [themeCards[2], themeCards[0], themeCards[1]];
           </div>
         </li>
         <li>
-          <h3>{{ fr ? 'Partez ensemble' : 'Set out together' }}</h3>
+          <h3><span class="coop-step-number" aria-hidden="true">03</span>{{ fr ? 'Partez ensemble' : 'Set out together' }}</h3>
           <p>{{ fr ? 'Quand le partenaire est prêt, l’hôte lance le parcours.' : 'When the partner is ready, the host starts the run.' }}</p>
           <ol class="coop-route-preview">
             <li>{{ fr ? 'Combat d’ouverture' : 'Opening fight' }}</li>
@@ -88,7 +89,7 @@ const hand = [themeCards[2], themeCards[0], themeCards[1]];
             <CombatFighter :fighter="akiha" :portrait-src="akiha.portrait" role-label="Akiha" />
             <CombatFighter :fighter="ren" :portrait-src="ren.portrait" role-label="Ren" />
           </div>
-          <PreviewFan :cards="hand" />
+          <PreviewFan :cards="deckFan" />
         </div>
         <div>
           <h2>{{ copy.decks }}</h2>
@@ -103,8 +104,9 @@ const hand = [themeCards[2], themeCards[0], themeCards[1]];
         <h2>{{ copy.duel }}</h2>
         <p>{{ copy.duelLead }}</p>
       </div>
-      <div class="prototype-pair">
+      <div class="prototype-pair coop-duel__profiles">
         <CombatFighter :fighter="{ ...akiha, hp: akiha.maxHp }" :portrait-src="akiha.portrait" :role-label="fr ? 'Ton ninja' : 'Your ninja'" />
+        <span class="arena__vs" aria-hidden="true"><span>{{ t('common.vs') }}</span></span>
         <CombatFighter :fighter="sora" :portrait-src="sora.portrait" role-label="Rival" />
       </div>
     </section>
