@@ -16,8 +16,8 @@ const themeHeadings = new Set();
 const showcaseMarkers = {
   cards: ['cards-fan__center', 'cards-combo__steps', 'cards-combo__bridge', 'card-display__effects'],
   rpg: ['data-testid="ninja-profile-card"', 'rpg-profile__affinity', 'rank-ladder'],
-  roguelite: ['mission-route__steps', 'route-fork', 'route-stage--boss', 'solo-battle-'],
-  multiplayer: ['coop-battle-', 'coop-room-', 'coop-hand-', 'duel-battle-', 'prestige__villages'],
+  roguelite: ['mission-route__steps', 'route-fork', 'route-stage--boss', 'data-testid="enemy-intent"', 'mission-rank-b'],
+  multiplayer: ['coop-duo-', 'mission-rank-d', 'preview-fan', 'coop-duel', 'prestige__villages'],
 };
 
 const verifiedAssets = new Set();
@@ -42,7 +42,7 @@ for (const page of publicPages) {
   }
   if (themeKinds.includes(page.kind)) {
     assert.ok(html.includes(`data-theme-kind="${page.kind}"`));
-    themeHeadings.add(html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]);
+    themeHeadings.add(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, ' ').trim());
     for (const marker of showcaseMarkers[page.kind]) {
       assert.ok(html.includes(marker), `${page.path} prerenders ${marker}`);
     }

@@ -6,12 +6,16 @@ defineOptions({ name: 'NinjaPortrait' });
 
 const props = defineProps({
   avatarId: { type: String, default: null },
+  portraitSrc: { type: String, default: null },
   name: { type: String, default: '' },
   alt: { type: String, default: '' },
 });
 
 const initial = computed(() => Array.from(props.name.trim())[0]?.toUpperCase() || '?');
 const spriteStyle = computed(() => {
+  if (props.portraitSrc) {
+    return { backgroundImage: `url(${props.portraitSrc})`, backgroundSize: 'cover' };
+  }
   const avatar = getNinjaAvatar(props.avatarId);
   if (!avatar) return null;
 

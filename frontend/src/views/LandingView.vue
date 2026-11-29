@@ -10,6 +10,7 @@ import ThemeToggle from '../components/ui/ThemeToggle.vue';
 import LocaleSwitcher from '../components/layout/LocaleSwitcher.vue';
 import SiteFooter from '../components/layout/SiteFooter.vue';
 import SlidePanel from '../components/layout/SlidePanel.vue';
+import LandingActions from '../components/landing/LandingActions.vue';
 import LandingCardCarousel from '../components/landing/LandingCardCarousel.vue';
 import gateImage from '../assets/illustrations/village-gate.webp';
 import forestImage from '../assets/illustrations/forest-path.webp';
@@ -62,6 +63,7 @@ async function playAsGuest() {
     <main>
       <!-- Hero : atmosphère + marque + CTA ; cartes qui débordent sur la section suivante -->
       <section class="landing__hero" data-testid="landing-hero">
+        <slot name="hero-art" />
         <div v-if="!theme" class="landing__hero-backdrop" aria-hidden="true">
           <div class="landing__hero-media">
             <img class="landing__hero-image" :src="gateImage" alt="" decoding="async" fetchpriority="high" />
@@ -163,30 +165,11 @@ async function playAsGuest() {
         <div class="landing__hero-body">
           <div class="landing__hero-copy">
             <h1 class="t-display landing__title" :class="{ 'anim-rise': !theme }">
-              {{ theme?.heading ?? t('landing.title') }}
+              <slot name="heading">{{ theme?.heading ?? t('landing.title') }}</slot>
             </h1>
             <p class="landing__lead" :class="{ 'anim-rise': !theme }" style="--delay: 80ms">{{ theme?.intro ?? t('landing.lead') }}</p>
             <div class="landing__actions" :class="{ 'anim-rise': !theme }" style="--delay: 160ms">
-              <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
-                {{ t('landing.resume') }}
-              </router-link>
-              <template v-else-if="auth.checked">
-                <button
-                  type="button"
-                  class="btn-primary btn-lg"
-                  data-testid="landing-guest"
-                  :disabled="auth.loading"
-                  @click="playAsGuest"
-                >
-                  {{ auth.loading ? t('auth.loading') : t('landing.playGuest') }}
-                </button>
-                <router-link to="/register" class="btn-ghost btn-lg landing__cta-ghost">
-                  {{ t('landing.createAccount') }}
-                </router-link>
-              </template>
-              <p v-else class="landing__session-status" role="status" data-testid="landing-session-status">
-                {{ t('landing.checkingSession') }}
-              </p>
+              <LandingActions :auth="auth" @guest="playAsGuest" />
             </div>
             <p v-if="auth.checked && !auth.user" class="landing__hint" :class="{ 'anim-rise': !theme }" style="--delay: 220ms">{{ t('landing.guestHint') }}</p>
             <p v-if="auth.error" class="alert alert--error mt-4">{{ auth.error }}</p>
@@ -255,8 +238,16 @@ async function playAsGuest() {
             </ol>
           </div>
         </section>
-
       </template>
+      <section v-if="$slots.closing" class="prototype-close prototype-wrap">
+        <div class="prototype-banner">
+          <img class="prototype-banner__art" :src="gateImage" alt="" loading="lazy" decoding="async" />
+          <slot name="closing" />
+          <div class="landing__actions">
+            <LandingActions :auth="auth" :guest-test-id="null" @guest="playAsGuest" />
+          </div>
+        </div>
+      </section>
 
       <nav class="landing__topics" :aria-label="t('footer.discover')">
         <router-link v-if="theme" :to="publicPath('home', locale)">{{ t('nav.home') }}</router-link>
@@ -267,7 +258,7 @@ async function playAsGuest() {
       </nav>
 
       <!-- CTA final -->
-      <section class="landing__close">
+      <section v-if="!$slots.closing" class="landing__close">
         <div class="landing__close-inner">
           <h2 class="t-display landing__close-title">{{ t('landing.closeTitle') }}</h2>
           <p class="landing__close-lead">{{ t(auth.checked && !auth.user ? 'landing.closeLead' : 'landing.resumeLead') }}</p>
@@ -626,18 +617,18 @@ async function playAsGuest() {
   margin-top: 1.5rem;
 }
 
-.landing__session-status {
+:deep(.landing__session-status) {
   display: grid;
   min-height: 3rem;
   align-items: center;
 }
 
-.landing__cta-ghost {
+:deep(.landing__cta-ghost) {
   color: var(--color-on-fill);
   border-color: color-mix(in srgb, var(--color-on-fill) 35%, transparent);
 }
 
-.landing__cta-ghost:hover {
+:deep(.landing__cta-ghost):hover {
   background: color-mix(in srgb, var(--color-on-fill) 12%, transparent);
 }
 
@@ -899,8 +890,8 @@ async function playAsGuest() {
     align-items: stretch;
   }
 
-  .landing__actions .btn-lg,
-  .landing__actions .landing__cta-ghost {
+  .landing__actions :deep(.btn-lg),
+  .landing__actions :deep(.landing__cta-ghost) {
     width: 100%;
     max-width: 100%;
     justify-content: center;
@@ -1102,12 +1093,12 @@ async function playAsGuest() {
   color: var(--color-ink-muted);
 }
 
-.landing[data-theme-kind] .landing__cta-ghost {
+.landing[data-theme-kind] :deep(.landing__cta-ghost) {
   color: var(--color-ink);
   border-color: var(--color-line);
 }
 
-.landing[data-theme-kind] .landing__cta-ghost:hover {
+.landing[data-theme-kind] :deep(.landing__cta-ghost):hover {
   border-color: currentColor;
   background: var(--color-bg-soft);
 }

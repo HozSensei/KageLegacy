@@ -134,6 +134,11 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - **Tests du complément** — Build Vite, lint backend et frontend, 91 tests frontend, 164 tests du moteur de combat et contrôles HTTP sur la configuration Nginx de production avec une API locale. Les douze URL et leurs métadonnées sont identiques à la version précédente. Chromium a vérifié les huit pages à 320, 390, 768 et 1 440 px avec et sans JS. Contrôles du tracé au défilement, du mode mouvement réduit, des liens FR/EN et du focus clavier. États anonyme, invité et connecté testés, avec inscription, essai invité et reprise jusqu’au hub en FR/EN sur MySQL isolé. Les débordements connus des règles à 320 px se reproduisent à l’identique avant et après.
 - **Poids public du complément** — Une visite à cache froid par URL française à 1 440 × 900 sur chaque build Nginx, avant défilement. Corps de réponse encodés en kB décimaux. Cartes 537 → 541, RPG 602 → 604, missions 562 → 543, multijoueur 463 → 525. L’augmentation multijoueur vient des aperçus du jeu. Seule la capture du hero est chargée en priorité. Les autres sont différées et Chromium peut les charger à l’approche de la fenêtre. Mesure synthétique locale et validation visuelle finale en attente.
 
+### Intégration des prototypes Multijoueur et Missions
+
+- 29 novembre 2026 — **En revue sur la PR #318.** Les deux prototypes validés servent de référence de composition. Le rendu public utilise les fiches et jauges de combat, intentions, cartes, objets et blocs de sélection du jeu, alimentés par des données locales. Le parcours illustre une mission B et précise les rangs concernés par les boss. [Captures, inventaire des composants et assets, écarts et validation](acq-003-1-prototypes/README.md).
+- Les pages RPG et Cartes et l’accueil conservent leur composition. Ce lot est soumis à revue graphique et technique.
+
 ### Historique
 - Initialisation : ACQ-001 prête pour audit ; ACQ-002 à ACQ-005 non validées. Aucun changement applicatif effectué.
 - 28 novembre 2026 — **ACQ-001, audit réalisé.** [Rapport et plan priorisé](ACQ-001-AUDIT.md). La landing publique est `/`. En production, le HTML brut ne contient aucun contenu de page et les URL robots/sitemap renvoient le shell SPA. Le rapport recommande le prérendu statique des pages publiques FR/EN.

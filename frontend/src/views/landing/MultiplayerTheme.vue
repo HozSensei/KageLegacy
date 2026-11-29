@@ -2,125 +2,126 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppIcon from '../../components/ui/AppIcon.vue';
+import CombatFighter from '../../components/combat/CombatFighter.vue';
+import IntentDisplay from '../../components/combat/IntentDisplay.vue';
+import ItemBlock from '../../components/inventory/ItemBlock.vue';
+import MissionSelectionCard from '../../components/missions/MissionSelectionCard.vue';
 import { FACTION_IDS, factionAccentColor } from '../../constants/factions.js';
 import { themeCopy } from '../../content/themeCopy.js';
+import { themeCards } from '../../content/themeCards.js';
+import duo from '../../assets/landing/coop-duo.webp';
+import enemyArt from '../../assets/landing/bg-ennemi-preview.webp';
 import LandingView from '../LandingView.vue';
-import BattlePreview from './BattlePreview.vue';
-import { battlePreviews } from './battlePreviews.js';
-import './themeLanding.css';
+import PreviewFan from './PreviewFan.vue';
+import { akiha, ren, sora, ronin } from './previewFixtures.js';
+import './prototypeLanding.css';
 
-defineOptions({ name: 'MultiplayerTheme' });
-
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const copy = computed(() => themeCopy.multiplayer[locale.value]);
+const fr = computed(() => locale.value === 'fr');
+const mission = { rank: 'D', slug: 'mission-rank-d', encounterCount: 4 };
+const hand = [themeCards[2], themeCards[0], themeCards[1]];
 </script>
 
 <template>
   <LandingView :theme="copy">
+    <template #hero-art>
+      <div class="prototype-hero-art coop-hero-art"><img :src="duo" width="1536" height="1024" alt="" fetchpriority="high" /></div>
+    </template>
+    <template #heading>
+      {{ fr ? 'Deux ninjas.' : 'Two ninja.' }} <em>{{ fr ? 'Une mission.' : 'One mission.' }}</em>
+    </template>
     <template #showcase>
-      <BattlePreview :image="battlePreviews.coop[locale]" :caption="copy.battle" eager />
+      <figure class="prototype-battle coop-battle">
+        <figcaption>{{ copy.battle }}</figcaption>
+        <div class="coop-battle__fighters">
+          <CombatFighter :fighter="akiha" :portrait-src="akiha.portrait" :role-label="fr ? 'Hôte' : 'Host'" />
+          <CombatFighter :fighter="ren" :portrait-src="ren.portrait" :role-label="fr ? 'Partenaire' : 'Partner'" />
+          <CombatFighter :fighter="ronin" :background-src="enemyArt" :role-label="fr ? 'Adversaire' : 'Enemy'" variant="enemy">
+            <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 26 }" target-label="Akiha" /></template>
+          </CombatFighter>
+        </div>
+        <PreviewFan :cards="hand" />
+      </figure>
     </template>
 
-    <section class="theme-section theme-split coop-feature" data-theme-section>
-      <div>
+    <section data-theme-section class="prototype-wrap prototype-section coop-prep">
+      <header class="prototype-split">
         <h2>{{ copy.coop }}</h2>
         <p>{{ copy.coopLead }}</p>
-      </div>
-      <BattlePreview :image="battlePreviews.room[locale]" :caption="copy.room" />
+      </header>
+      <ol class="coop-steps">
+        <li>
+          <h3>{{ fr ? 'Créez votre salon' : 'Open a room' }}</h3>
+          <MissionSelectionCard :mission="mission" :title="fr ? 'Mission — rang D' : 'Mission — rank D'" :path-summary="t('combat.branchedPathMeta', { short: 3, long: 4 })" />
+        </li>
+        <li>
+          <h3>{{ fr ? 'Préparez vos ressources' : 'Pack your supplies' }}</h3>
+          <p>{{ t('combat.pouchPanelSummary', { ryos: 100, items: 2 }) }}</p>
+          <div class="preview-items">
+            <ItemBlock item="heal_bandage" name="Bandage" compact />
+            <ItemBlock item="heal_tonic" :name="fr ? 'Tonique' : 'Tonic'" compact />
+          </div>
+        </li>
+        <li>
+          <h3>{{ fr ? 'Partez ensemble' : 'Set out together' }}</h3>
+          <p>{{ fr ? 'Quand le partenaire est prêt, l’hôte lance le parcours.' : 'When the partner is ready, the host starts the run.' }}</p>
+          <ol class="coop-route-preview">
+            <li>{{ fr ? 'Combat d’ouverture' : 'Opening fight' }}</li>
+            <li>{{ fr ? 'Colporteur' : 'Merchant' }}</li>
+            <li>
+              {{ fr ? 'Carrefour' : 'Crossroads' }}
+              <ul class="coop-route-preview__branches">
+                <li>{{ fr ? 'Route courte' : 'Short route' }}</li>
+                <li>{{ fr ? 'Route longue' : 'Long route' }}</li>
+              </ul>
+            </li>
+          </ol>
+        </li>
+      </ol>
     </section>
 
-    <section class="theme-section theme-split coop-feature coop-feature--hand" data-theme-section>
-      <div>
-        <h2>{{ copy.decks }}</h2>
-        <p>{{ copy.decksLead }}</p>
-      </div>
-      <BattlePreview :image="battlePreviews.hand[locale]" :caption="copy.hand" />
-    </section>
-
-    <section class="theme-section" data-theme-section>
-      <div class="coop-route theme-panel">
-        <AppIcon name="missions" class="theme-icon" size="2.2rem" />
+    <section class="prototype-section coop-decks">
+      <div class="prototype-wrap prototype-split">
+        <div class="coop-decks__art">
+          <div class="prototype-pair">
+            <CombatFighter :fighter="akiha" :portrait-src="akiha.portrait" role-label="Akiha" />
+            <CombatFighter :fighter="ren" :portrait-src="ren.portrait" role-label="Ren" />
+          </div>
+          <PreviewFan :cards="hand" />
+        </div>
         <div>
-          <h2>{{ copy.route }}</h2>
+          <h2>{{ copy.decks }}</h2>
+          <p>{{ copy.decksLead }}</p>
           <p>{{ copy.routeLead }}</p>
         </div>
       </div>
     </section>
 
-    <section class="theme-section theme-split duel-feature" data-theme-section>
+    <section class="prototype-wrap prototype-section prototype-split coop-duel">
       <div>
         <h2>{{ copy.duel }}</h2>
         <p>{{ copy.duelLead }}</p>
       </div>
-      <BattlePreview :image="battlePreviews.duel[locale]" :caption="copy.duelCaption" />
+      <div class="prototype-pair">
+        <CombatFighter :fighter="{ ...akiha, hp: akiha.maxHp }" :portrait-src="akiha.portrait" :role-label="fr ? 'Ton ninja' : 'Your ninja'" />
+        <CombatFighter :fighter="sora" :portrait-src="sora.portrait" role-label="Rival" />
+      </div>
     </section>
 
-    <section class="theme-section prestige" data-theme-section>
-      <div class="prestige__villages" aria-hidden="true">
-        <span v-for="id in FACTION_IDS" :key="id" :style="{ '--village': factionAccentColor(id) }">
-          <AppIcon name="hub" size="2.1rem" />
-        </span>
-      </div>
-      <h2>{{ copy.prestige }}</h2>
-      <p>{{ copy.prestigeLead }}</p>
+    <section class="prototype-wrap prestige">
+      <ul class="prestige__villages">
+        <li v-for="id in FACTION_IDS" :key="id" :style="{ '--village': factionAccentColor(id) }">
+          <AppIcon name="hub" />
+          <span>{{ t('factions.names.' + id) }}</span>
+        </li>
+      </ul>
+      <div><h2>{{ copy.prestige }}</h2><p>{{ copy.prestigeLead }}</p></div>
     </section>
+
+    <template #closing>
+      <h2>{{ fr ? 'Entre dans le village.' : 'Enter the village.' }}</h2>
+      <p>{{ fr ? 'Choisis ton village et pars en mission avec un allié.' : 'Choose your village and set out with an ally.' }}</p>
+    </template>
   </LandingView>
 </template>
-
-<style scoped>
-.coop-feature,
-.duel-feature {
-  align-items: center;
-}
-
-.coop-route {
-  display: flex;
-  align-items: start;
-  gap: clamp(0.65rem, 4vw, 2rem);
-  padding: clamp(0.85rem, 3.2vw, 2.25rem);
-  border-inline-start: 3px solid var(--color-leaf);
-}
-
-.duel-feature h2,
-.prestige h2 {
-  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
-}
-
-.duel-feature :deep(.battle-preview) {
-  max-width: 28rem;
-}
-
-.prestige {
-  display: grid;
-  justify-items: center;
-  padding-block: clamp(1.4rem, 4vw, 3rem);
-  text-align: center;
-}
-
-.prestige__villages {
-  display: flex;
-  gap: 0.65rem;
-  margin-bottom: 1rem;
-}
-
-.prestige__villages span {
-  display: grid;
-  width: 2.75rem;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--village);
-  color: var(--color-on-fill);
-}
-
-@media (min-width: 48rem) {
-  .coop-feature--hand {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  }
-
-  .coop-feature--hand :deep(.battle-preview) {
-    grid-area: 1 / 1;
-  }
-}
-</style>

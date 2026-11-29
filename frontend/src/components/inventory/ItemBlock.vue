@@ -181,7 +181,7 @@ onUnmounted(() => {
       <slot name="actions" />
     </div>
 
-    <Teleport to="body">
+    <Teleport v-if="showInfoTrigger" to="body">
       <div
         v-if="infoOpen && showInfoTrigger"
         :id="`item-info-${visual.id}`"
