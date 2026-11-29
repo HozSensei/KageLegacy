@@ -38,6 +38,7 @@ export async function sealAcquisitionDashboard(db) {
        WHERE id = 1`,
     );
   } else if (window.mature) {
+    await sealPublicWeek(db, cursor.weekStart);
     const [rows] = await db.execute(
       `SELECT (c.owner_id IS NOT NULL) AS \`character\`, (s.owner_id IS NOT NULL) AS started,
               f.outcome, (d1.owner_id IS NOT NULL) AS day1, (d7.owner_id IS NOT NULL) AS day7,
@@ -67,10 +68,15 @@ export async function sealAcquisitionDashboard(db) {
     await db.execute('UPDATE acq_dashboard_cursor SET next_week = next_week + INTERVAL 7 DAY WHERE id = 1');
   }
 
+  try {
+    await db.execute('DELETE FROM acq_public_week WHERE week_start <= UTC_DATE() - INTERVAL 180 DAY');
+  } catch (error) {
+    if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
+  }
   await db.execute('DELETE FROM acq_permanent_week WHERE week_start <= UTC_DATE() - INTERVAL 180 DAY');
 }
 
-export async function readAcquisitionDashboard(db, days) {
+export async function readAcquisitionDashboard(db, days, operationalStart) {
   const [[coverage]] = await db.execute(
     `SELECT DATE_FORMAT(UTC_DATE() - INTERVAL ? DAY, '%Y-%m-%d') AS start,
             DATE_FORMAT(UTC_DATE(), '%Y-%m-%d') AS end,
@@ -81,13 +87,51 @@ export async function readAcquisitionDashboard(db, days) {
   );
   const [permanent] = await db.execute(
     `SELECT DATE_FORMAT(week_start, '%Y-%m-%d') AS start, metrics
-       FROM acq_permanent_week WHERE week_start >= ? AND week_start <= UTC_DATE() - INTERVAL 28 DAY ORDER BY week_start`,
-    [coverage.start],
+       FROM acq_permanent_week WHERE week_start >= ? AND week_start < DATE_SUB(?, INTERVAL 6 DAY)
+         AND (SELECT COUNT(*) FROM acq_operational_hour
+          WHERE hour_start >= week_start AND hour_start < DATE_ADD(week_start, INTERVAL 28 DAY)
+            AND BIT_COUNT(minutes) = 60 AND incomplete = FALSE) = 672
+       ORDER BY week_start`,
+    [coverage.start, operationalStart],
   );
   const [guest] = await db.execute(
     `SELECT DATE_FORMAT(cohort_day, '%Y-%m-%d') AS day, guests, converted
-       FROM acq_guest_cohort WHERE cohort_day >= ? AND cohort_day <= ? AND guests - converted >= 10 AND converted >= 10 ORDER BY cohort_day`,
-    [coverage.start, coverage.guestThrough],
+       FROM acq_guest_cohort WHERE cohort_day >= ? AND cohort_day <= ? AND cohort_day < ?
+         AND guests - converted >= 10 AND converted >= 10
+         AND (SELECT COUNT(*) FROM acq_operational_hour
+           WHERE hour_start >= cohort_day AND hour_start < DATE_ADD(cohort_day, INTERVAL 8 DAY)
+             AND BIT_COUNT(minutes) = 60 AND incomplete = FALSE) = 192
+       ORDER BY cohort_day`,
+    [coverage.start, coverage.guestThrough, operationalStart],
   );
   return { coverage, permanent, guest };
+}
+
+async function sealPublicWeek(db, start) {
+  try {
+    await db.execute(
+      `INSERT INTO acq_public_week (week_start, views, journeys)
+       WITH contributions AS (
+         SELECT j.browser_hash, COUNT(*) AS views, 0 AS journeys
+           FROM acq_public_event e JOIN acq_journey j ON j.id = e.journey_id
+          WHERE j.started_at >= (SELECT observed_from FROM acq_operational_start WHERE id = 1)
+            AND e.event_type = 'public_page_view' AND e.occurred_at >= ? AND e.occurred_at < DATE_ADD(?, INTERVAL 7 DAY)
+          GROUP BY j.browser_hash
+         UNION ALL
+         SELECT browser_hash, 0, COUNT(*)
+           FROM acq_journey WHERE started_at >= ? AND started_at < DATE_ADD(?, INTERVAL 7 DAY)
+          GROUP BY browser_hash
+       )
+       SELECT ?, SUM(views), SUM(journeys) FROM contributions
+       WHERE (SELECT observed_from FROM acq_operational_start WHERE id = 1) <= ?
+         AND (SELECT COUNT(*) FROM acq_operational_hour
+              WHERE hour_start >= ? AND hour_start < DATE_ADD(?, INTERVAL 7 DAY)
+                AND BIT_COUNT(minutes) = 60 AND incomplete = FALSE) = 168
+       HAVING SUM(views > 0) >= 10 AND SUM(journeys > 0) >= 10
+          AND MAX(views) * 2 <= SUM(views) AND MAX(journeys) * 2 <= SUM(journeys)`,
+      Array(8).fill(start),
+    );
+  } catch (error) {
+    if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
+  }
 }

@@ -5,6 +5,16 @@ import { useI18n } from 'vue-i18n';
 const { t, locale } = useI18n();
 const label = (key, params) => t(`admin.acquisition.${key}`, params);
 const days = ref('30');
+const language = ref('');
+const source = ref('');
+const landing = ref('');
+const kind = ref('guest');
+const sourceKeys = ['organic', 'referral', 'campaign', 'direct_or_unknown'];
+const landingPaths = [
+  '/fr/', '/en/', '/fr/regles', '/en/rules', '/fr/jeu-de-cartes-ninja', '/en/ninja-card-game',
+  '/fr/rpg-ninja', '/en/ninja-rpg', '/fr/jeu-de-cartes-roguelite', '/en/roguelite-card-game',
+  '/fr/jeu-de-cartes-multijoueur', '/en/multiplayer-card-game',
+];
 const data = ref(null);
 const loading = ref(false);
 const error = ref(false);
@@ -18,6 +28,9 @@ async function refresh() {
   error.value = false;
   try {
     const query = new URLSearchParams({ days: days.value });
+    for (const [key, value] of Object.entries({ language, source, landing })) {
+      if (value.value) query.set(key, value.value);
+    }
     const base = import.meta.env.VITE_API_URL || '';
     const response = await fetch(`${base}/api/admin/acquisition?${query}`, {
       credentials: 'include',
@@ -37,7 +50,7 @@ async function refresh() {
   }
 }
 
-watch(days, () => {
+watch([days, language, source, landing], () => {
   data.value = null;
   void refresh();
 }, { immediate: true });
@@ -50,23 +63,74 @@ const percent = computed(() => new Intl.NumberFormat(locale.value, {
 const healthKeys = ['pending', 'capacity', 'accepted', 'completed', 'failed', 'dropped', 'requestErrors', 'purgeErrors'];
 const permanentColumns = ['accounts', 'character', 'started', 'finished', 'victory', 'defeat', 'day1', 'day7'];
 const kpiKeys = ['views', 'journeys', 'guests', 'accounts'];
-const series = ref('accounts');
-const points = computed(() => series.value === 'accounts'
-  ? (data.value?.permanent ?? []).map(row => ({ date: row.start, value: row.metrics?.accounts }))
-  : (data.value?.guest ?? []).map(row => ({ date: row.day, value: row.guests })));
-const maxValue = computed(() => Math.max(1, ...points.value.map(point => point.value ?? 0)));
-const registrations = computed(() => {
-  const weeks = data.value?.permanent ?? [];
-  if (!weeks.length || weeks.some(row => !row.metrics)) return null;
-  return weeks.reduce((total, row) => total + row.metrics.accounts, 0);
+const series = ref('views');
+const operational = computed(() => data.value?.operational);
+const dayRows = computed(() => {
+  if (!operational.value) return [];
+  const { start, today, coverage, accounts, views, entries } = operational.value;
+  const covered = new Map(coverage.map(row => [row.day, row]));
+  const rows = [];
+  for (const day = new Date(start); day.toISOString().slice(0, 10) <= today; day.setUTCDate(day.getUTCDate() + 1)) {
+    const date = day.toISOString().slice(0, 10);
+    const status = covered.get(date);
+    const dayAccounts = accounts.filter(row => row.day === date);
+    const complete = Number(status?.minutes) === 1440 && !status.incomplete && !operational.value.incomplete;
+    const counts = {
+      views: Number(views.find(row => row.day === date)?.views ?? 0),
+      journeys: entries.find(row => row.day === date)?.journeys ?? 0,
+      guests: sum(dayAccounts.filter(row => row.kind === 'guest'), 'accounts'),
+      accounts: sum(dayAccounts.filter(row => row.kind === 'permanent'), 'accounts'),
+    };
+    rows.push({ date, complete, counts, observed: !!status || Object.values(counts).some(Boolean) });
+  }
+  return rows;
 });
-const publishedGuests = computed(() => data.value?.guest?.length
-  ? data.value.guest.reduce((total, row) => total + row.guests, 0)
-  : null);
+const points = computed(() => dayRows.value.map(row => ({
+  date: row.date, value: row.complete || row.counts[series.value] ? row.counts[series.value] : null,
+  complete: row.complete,
+})));
+const maxValue = computed(() => Math.max(1, ...points.value.map(point => point.value ?? 0)));
+const funnelKeys = ['accounts', 'characters', 'started', 'victories', 'defeats'];
+const sourceTotal = computed(() => sum(operational.value?.sources ?? [], 'journeys'));
+const rowsByKind = selected => operational.value?.accounts.filter(row => row.kind === selected) ?? [];
+
+function sum(rows, key) {
+  return rows.reduce((total, row) => total + Number(row[key] ?? 0), 0);
+}
 
 function kpi(key) {
-  const value = { guests: publishedGuests.value, accounts: registrations.value }[key];
-  return value == null ? label('unavailable') : number.value.format(value);
+  const count = dayRows.value.reduce((total, row) => total + row.counts[key], 0);
+  return count || dayRows.value.some(row => row.complete) ? number.value.format(count) : label('unavailable');
+}
+
+function maturity(row, followingDays) {
+  if (operational.value.incomplete) return false;
+  const index = dayRows.value.findIndex(day => day.date === row.day);
+  if (index < 0) return false;
+  const window = dayRows.value.slice(index, index + followingDays + 1);
+  return window.length === followingDays + 1 && window.every(day => day.complete);
+}
+
+function ratio(top, bottom) {
+  if (!bottom || operational.value?.incomplete) return label('unavailable');
+  return `${number.value.format(top)} / ${number.value.format(bottom)} · ${percent.value.format(top / bottom)}`;
+}
+
+function activationRate(key) {
+  const days = { characters: 7, started: 14, victories: 21, defeats: 21 }[key];
+  const rows = rowsByKind(kind.value).filter(row => maturity(row, days));
+  const base = { characters: 'accounts', started: 'characters', victories: 'started', defeats: 'started' }[key];
+  return ratio(sum(rows, key), sum(rows, base));
+}
+
+function returnRate(key, selected, days) {
+  const rows = rowsByKind(selected).filter(row => maturity(row, days));
+  return ratio(sum(rows, key), sum(rows, 'accounts'));
+}
+
+const segments = ['pages', 'campaigns'];
+function segmentName(row, section) {
+  return section === 'pages' ? row.landing : [row.utmSource, row.utmMedium, row.campaign].join(' / ');
 }
 
 function cell(metrics, key) {
@@ -94,14 +158,37 @@ function cell(metrics, key) {
           </option>
         </select>
       </label>
+      <label>
+        {{ label('language') }}
+        <select v-model="language">
+          <option value="">{{ label('all') }}</option>
+          <option value="fr">Français</option><option value="en">English</option>
+        </select>
+      </label>
+      <label>
+        {{ label('source') }}
+        <select v-model="source">
+          <option value="">{{ label('all') }}</option>
+          <option v-for="key in sourceKeys" :key="key" :value="key">{{ label(key) }}</option>
+        </select>
+      </label>
+      <label>
+        {{ label('entryPage') }}
+        <select v-model="landing">
+          <option value="">{{ label('all') }}</option>
+          <option v-for="path in landingPaths" :key="path">{{ path }}</option>
+        </select>
+      </label>
       <button class="btn" type="button" :disabled="loading" @click="refresh">{{ label('refresh') }}</button>
     </div>
     <p v-if="loading" role="status">{{ label('loading') }}</p>
     <p v-if="error" class="alert alert--error" role="alert">{{ label('error') }}</p>
     <p v-if="data?.schemaMissing" role="status">{{ label('schemaMissing') }}</p>
 
-    <template v-if="data?.coverage">
-      <p>{{ label('coverage', data.coverage) }}</p>
+    <template v-if="operational">
+      <p>{{ label('operationalRange', operational) }}</p>
+      <p>{{ label('coverageNote', { complete: dayRows.filter(row => row.complete).length, observed: dayRows.filter(row => row.observed).length }) }}</p>
+      <p v-if="operational.incomplete" class="alert alert--error" role="status">{{ label('loss') }}</p>
       <dl class="acquisition-kpis">
         <div v-for="key in kpiKeys" :key="key" class="panel acquisition-panel">
           <dt>{{ label(key) }}</dt>
@@ -114,6 +201,7 @@ function cell(metrics, key) {
         <label>
           {{ label('series') }}
           <select v-model="series">
+            <option value="views">{{ label('views') }}</option>
             <option value="accounts">{{ label('accounts') }}</option>
             <option value="guests">{{ label('guests') }}</option>
           </select>
@@ -125,12 +213,87 @@ function cell(metrics, key) {
             <span class="acquisition-track" aria-hidden="true">
               <span v-if="point.value != null" :style="{ width: `${point.value / maxValue * 100}%` }"></span>
             </span>
-            <span>{{ point.value == null ? label('masked') : number.format(point.value) }}</span>
+            <span>{{ point.value == null ? label('unavailable') : number.format(point.value) }}<small v-if="!point.complete && point.value != null"> · {{ label('partial') }}</small></span>
           </li>
         </ul>
       </section>
 
-      <section class="panel acquisition-panel">
+      <div class="acquisition-grid">
+        <section class="panel acquisition-panel">
+          <h2>{{ label('activation') }}</h2>
+          <label>
+            {{ label('accountType') }}
+            <select v-model="kind">
+              <option value="guest">{{ label('guests') }}</option>
+              <option value="permanent">{{ label('accounts') }}</option>
+            </select>
+          </label>
+          <table>
+            <thead><tr><th scope="col">{{ label('stage') }}</th><th scope="col">{{ label('observed') }}</th><th scope="col">{{ label('matureRate') }}</th></tr></thead>
+            <tbody>
+              <tr v-for="key in funnelKeys" :key="key">
+                <th scope="row">{{ label(key === 'accounts' ? 'created' : key) }}</th>
+                <td>{{ rowsByKind(kind).length ? number.format(sum(rowsByKind(kind), key)) : label('unavailable') }}</td>
+                <td>{{ key === 'accounts' ? '—' : activationRate(key) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>{{ label('coopNote') }}</p>
+        </section>
+        <section class="panel acquisition-panel">
+          <h2>{{ label('returns') }}</h2>
+          <dl>
+            <dt>{{ label('converted') }}</dt><dd>{{ returnRate('converted', 'guest', 7) }}</dd>
+            <dt>{{ label('day1') }}</dt><dd>{{ returnRate('day1', 'permanent', 1) }}</dd>
+            <dt>{{ label('day7') }}</dt><dd>{{ returnRate('day7', 'permanent', 7) }}</dd>
+          </dl>
+          <p>{{ label('returnNote') }}</p>
+        </section>
+        <section class="panel acquisition-panel">
+          <h2>{{ label('sources') }}</h2>
+          <p v-if="!operational.sources.length">{{ label('noPoints') }}</p>
+          <ul class="acquisition-chart">
+            <li v-for="row in operational.sources" :key="row.source">
+              <span>{{ label(row.source) }}</span>
+              <span class="acquisition-track" aria-hidden="true"><span :style="{ width: `${row.journeys / sourceTotal * 100}%` }"></span></span>
+              <span>{{ number.format(row.journeys) }} · {{ percent.format(row.journeys / sourceTotal) }}</span>
+            </li>
+          </ul>
+          <p v-if="operational.domains.length">{{ label('domains') }}</p>
+          <ul><li v-for="row in operational.domains" :key="row.domain">{{ row.domain }} · {{ number.format(row.journeys) }}</li></ul>
+        </section>
+        <section v-for="section in segments" :key="section" class="panel acquisition-panel">
+          <h2>{{ label(section) }}</h2>
+          <p v-if="!operational[section].length">{{ label('noPoints') }}</p>
+          <div v-else class="acquisition-table" tabindex="0" role="region" :aria-label="label(section)">
+            <table>
+              <thead><tr>
+                <th v-for="key in ['entry', 'journeys', 'cta', 'attributed', 'matureRate', 'afterGuest', 'afterRegister']" :key="key" scope="col">{{ label(key) }}</th>
+              </tr></thead>
+              <tbody>
+                <tr v-for="row in operational[section]" :key="segmentName(row, section)">
+                  <th scope="row">{{ segmentName(row, section) }}</th>
+                  <td>{{ number.format(row.journeys) }}</td>
+                  <td>{{ number.format(row.guestClicks) }} / {{ number.format(row.registerClicks) }} / {{ number.format(row.resumeClicks) }}</td>
+                  <td>{{ number.format(row.attributed) }}</td>
+                  <td>{{ ratio(row.matureAttributed, row.matureJourneys) }}</td>
+                  <td>{{ ratio(row.matureGuestAfter, row.matureGuestClicked) }}</td>
+                  <td>{{ ratio(row.matureRegisterAfter, row.matureRegisterClicked) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p v-if="section === 'pages' && !language && !source && !landing">{{ label('unattributed', { count: sum(operational.accounts, 'unattributed') }) }}</p>
+        </section>
+      </div>
+    </template>
+    <details v-if="data?.coverage" class="panel acquisition-panel">
+      <summary>{{ label('historical') }}</summary>
+      <p>{{ label('historicFilters') }}</p>
+      <ul v-if="operational?.history.length">
+        <li v-for="row in operational.history" :key="row.start">{{ row.start }} · {{ label('views') }} {{ number.format(row.views) }} · {{ label('journeys') }} {{ number.format(row.journeys) }}</li>
+      </ul>
+      <section class="acquisition-panel">
         <h2>{{ label('permanentTitle') }}</h2>
         <p>{{ label('permanentDescription', data.coverage) }}</p>
         <p v-if="!data.permanent.length">{{ label('noHistory') }}</p>
@@ -169,8 +332,7 @@ function cell(metrics, key) {
           </tbody>
         </table>
       </section>
-      <p>{{ label('unavailableDimensions') }}</p>
-    </template>
+    </details>
 
     <section v-if="data?.health" class="panel acquisition-panel">
       <h2>{{ label('health') }}</h2>
@@ -194,6 +356,7 @@ function cell(metrics, key) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.75rem;
 }
+.acquisition-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); }
 .acquisition-panel { min-width: 0; padding: 1rem; }
 .acquisition-table { max-width: 100%; overflow: auto; }
 table { width: 100%; border-collapse: collapse; }

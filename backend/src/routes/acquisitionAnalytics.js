@@ -102,8 +102,8 @@ router.post('/consent', async (req, res) => {
     }
     const existing = await consentStatus(token, req.user);
     if (!existing) {
-      const issued = await grantConsent(req.user);
-      res.cookie(consentCookie, issued, { ...cookieOptions(), maxAge: 30 * 86400000 });
+      const issued = await grantConsent(req.user, token);
+      res.cookie(consentCookie, issued, { ...cookieOptions(), maxAge: 60 * 86400000 });
     }
     return res.sendStatus(204);
   } catch {

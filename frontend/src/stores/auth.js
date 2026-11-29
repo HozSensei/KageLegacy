@@ -1,3 +1,4 @@
+import { waitForAudienceClick } from '../utils/audienceClick.js';
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { readApiError, parseApiResponse } from '../utils/http.js';
@@ -74,6 +75,7 @@ export const useAuthStore = defineStore('auth', () => {
       const payload = { idToken };
       if (language) payload.language = language === 'en' ? 'en' : 'fr';
 
+      await waitForAudienceClick();
       const res = await fetch(`${API_BASE}/api/auth/google`, {
         method: 'POST',
         credentials: 'include',
@@ -100,6 +102,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const payload = { email, password, language };
 
+      await waitForAudienceClick();
       const res = await fetch(`${API_BASE}/api/auth/register`, {
         method: 'POST',
         credentials: 'include',
@@ -137,6 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
     try {
       const lang = language === 'en' ? 'en' : 'fr';
+      await waitForAudienceClick();
       const res = await fetch(`${API_BASE}/api/auth/guest`, {
         method: 'POST',
         credentials: 'include',
