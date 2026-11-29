@@ -1,220 +1,32 @@
-.mission-route {
-  --trail: var(--color-gold);
-  --trail-rest: color-mix(in srgb, var(--trail) 38%, var(--color-line));
-  --rail-x: 1rem;
-  --stage-gap: clamp(1.35rem, 4vw, 3.25rem);
+.mission-route > .prototype-wrap {
+  max-width: 56rem;
 }
 
-.mission-route__intro {
-  margin-bottom: clamp(1.75rem, 5vw, 3.25rem);
-}
+.mission-route__intro { margin-bottom: clamp(1.25rem, 4vw, 2.5rem); }
+.mission-route__intro p { max-width: 58ch; }
 
 .mission-route__steps {
-  position: relative;
-  display: grid;
-  gap: var(--stage-gap);
   margin: 0;
   padding: 0;
   list-style: none;
-  isolation: isolate;
 }
 
-.mission-route__steps::before,
-.mission-route__steps::after {
-  position: absolute;
-  z-index: -1;
-  inset: 1rem auto 1rem var(--rail-x);
-  width: 2px;
-  background: var(--trail-rest);
-  content: '';
-}
+.mission-route__steps .run-node--first .run-node__marker::before { top: 2rem; }
+.mission-route__steps .run-node--last .run-node__marker::before { bottom: auto; height: 2.55rem; }
+.mission-route__steps .run-node__hint { max-width: 62ch; }
+.mission-route__steps .run-node__extra { padding-block-end: 1rem; }
+.mission-route__steps .combat-fighter > .t-kicker { display: none; }
+.mission-route__fighter { max-width: 32rem; }
 
-.mission-route__steps::after {
-  background: var(--trail);
-  transform-origin: top;
-}
-
-.route-stage {
-  position: relative;
-  min-width: 0;
-  padding-inline-start: 2.65rem;
-}
-
-.route-stage__pin {
-  position: absolute;
-  top: 0.55rem;
-  left: var(--rail-x);
+.mission-route__choices {
   display: grid;
-  width: 2rem;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid var(--trail);
-  border-radius: 50%;
-  background: var(--color-bg-soft);
-  color: var(--trail);
-  transform: translateX(-50%);
-}
-
-.route-stage__body {
-  min-width: 0;
-  padding: clamp(0.65rem, 2vw, 1.4rem);
-}
-
-.route-stage h3 {
+  gap: 0.95rem;
   margin: 0;
-  color: var(--color-ink);
-  font: 800 clamp(1.2rem, 2.4vw, 1.95rem)/1.15 var(--font-display);
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--color-line-strong);
 }
-
-.route-stage p {
-  margin-top: 0.5rem;
-}
-
-.route-fork__intro {
-  text-align: center;
-  max-width: 46ch;
-  margin-inline: auto;
-}
-
-.route-fork {
-  --slope: clamp(2rem, 6vw, 4.5rem);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 54rem;
-  margin: 1.25rem auto 0;
-  padding: 0;
-  list-style: none;
-}
-
-.route-stage--fork {
-  background: var(--color-bg);
-}
-
-.route-fork li {
-  position: relative;
-  min-width: 0;
-  padding: calc(var(--slope) + 1rem) clamp(0.35rem, 2vw, 1.8rem);
-  text-align: center;
-  background:
-    radial-gradient(circle at 2px 50%, var(--trail) 3px, transparent 4px) left center / 6px 100% no-repeat,
-    linear-gradient(var(--trail), var(--trail)) left center / 2px calc(100% - 2 * var(--slope)) no-repeat;
-}
-
-.route-fork li:last-child {
-  background-image: radial-gradient(circle at 4px 50%, var(--trail) 3px, transparent 4px), linear-gradient(var(--trail), var(--trail));
-  background-position: right center;
-}
-
-.route-fork li::before,
-.route-fork li::after {
-  position: absolute;
-  inset-inline: 0;
-  height: var(--slope);
-  background: var(--trail);
-  content: '';
-}
-
-.route-fork li::before {
-  top: 0;
-  clip-path: polygon(calc(100% - 1px) 0, 100% 2px, 0 100%, 0 calc(100% - 2px));
-}
-
-.route-fork li::after {
-  bottom: 0;
-  clip-path: polygon(0 0, 100% calc(100% - 2px), calc(100% - 1px) 100%, 0 2px);
-}
-
-.route-fork li:last-child::before,
-.route-fork li:last-child::after {
-  transform: scaleX(-1);
-}
-
-.route-fork h4 {
-  margin: 0;
-  color: var(--trail);
-  font: 800 clamp(0.95rem, 2vw, 1.45rem)/1.15 var(--font-display);
-  overflow-wrap: break-word;
-}
-
-.route-fork p {
-  max-width: 30ch;
-  margin-inline: auto;
-  font-size: clamp(0.82rem, 1.3vw, 0.95rem);
-}
-
-@media (min-width: 48rem) {
-  .mission-route {
-    --rail-x: 50%;
-  }
-
-  .mission-route__intro {
-    text-align: center;
-  }
-
-  .mission-route__intro h2,
-  .mission-route__intro p {
-    margin-inline: auto;
-  }
-
-  .route-stage {
-    width: 100%;
-    padding-inline: 0 calc(50% + 2rem);
-  }
-
-  .route-stage--right {
-    padding-inline: calc(50% + 2rem) 0;
-  }
-
-  .route-stage--fork {
-    padding-inline: 12%;
-  }
-
-  .route-stage--fork {
-    padding-block: 3rem 0;
-  }
-
-  .route-stage--fork .route-stage__body { padding-bottom: 0; }
-  .route-stage--fork::after {
-    position: absolute;
-    top: 0;
-    left: var(--rail-x);
-    width: 2px;
-    height: 0.65rem;
-    background: var(--trail);
-    content: '';
-  }
-  .route-stage--fork .route-stage__pin { z-index: 1; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .mission-route__steps {
-      view-timeline-name: --mission-route;
-    }
-
-    .mission-route__steps::after {
-      animation: reveal-route linear both;
-      animation-timeline: --mission-route;
-      animation-range: entry 10% exit 90%;
-    }
-
-    .route-stage__body {
-      animation: reveal-stage linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-  }
-}
-
-@keyframes reveal-route {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-
-@keyframes reveal-stage {
-  from { opacity: 0.8; transform: translateY(0.55rem); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.mission-route__choices dt { font-weight: 700; }
+.mission-route__choices dd { margin: 0.15rem 0 0; color: var(--color-ink-muted); }
 
 .landing:is([data-theme-kind='multiplayer'], [data-theme-kind='roguelite']) .landing__hero {
   position: relative;
@@ -257,8 +69,8 @@
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.prototype-section :where(.route-stage__body, .coop-steps > li, .mission-resources > article) > h3, .prestige h2 { font: 800 clamp(1.15rem, 2vw, 1.6rem)/1.15 var(--font-display); }
-.prototype-section :where(.route-stage__body, .prototype-split, .prototype-split > div, .coop-steps > li, .mission-resources > article, .mission-route__intro) > p, .prestige p, .prototype-banner p { margin-block-start: 0.65rem; color: var(--color-ink-muted); }
+.prototype-section :where(.coop-steps > li, .mission-resources > article) > h3, .prestige h2 { font: 800 clamp(1.15rem, 2vw, 1.6rem)/1.15 var(--font-display); }
+.prototype-section :where(.prototype-split, .prototype-split > div, .coop-steps > li, .mission-resources > article, .mission-route__intro) > p, .prestige p, .prototype-banner p { margin-block-start: 0.65rem; color: var(--color-ink-muted); }
 .prototype-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -339,48 +151,6 @@
 .mission-briefing { display: grid; grid-template-columns: 0.8fr 2fr; gap: 1.5rem; align-items: start; }
 .mission-resources { margin: 0; }
 .mission-resources svg { color: var(--theme-accent); margin-block-end: 0.6rem; }
-.mission-route__intro p { max-width: 55ch; }
-.route-stage--boss .route-stage__body {
-  display: grid;
-  gap: 1.25rem;
-  align-items: center;
-  padding: clamp(0.8rem, 3vw, 2.75rem);
-}
-.route-stage__boss-copy h3 { font-size: clamp(1.65rem, 4vw, 3.2rem); }
-.route-stage__boss-copy p { color: var(--color-ink-muted); }
-@media (min-width: 48rem) {
-  .route-stage--boss { padding-inline: 4%; }
-  .route-stage--boss .route-stage__body {
-    margin-top: 3rem;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  }
-}
-.route-stage .combat-fighter, .route-stage .mission-card, .route-stage .preview-items { margin-block-start: 1rem; }
-.route-stage--opening .combat-fighter { max-width: 27rem; }
-@media (max-width: 47.99rem) {
-  .route-stage--fork .route-stage__body { padding-bottom: 0.65rem; }
-  .route-stage--fork::before,
-  .route-stage--fork::after {
-    position: absolute;
-    left: var(--rail-x);
-    right: calc((100% - 2.65rem) / 2);
-    border-inline-start: 2px solid var(--trail);
-    content: '';
-  }
-
-  .route-stage--fork::before {
-    top: 0;
-    height: 0.65rem;
-  }
-
-  .route-stage--fork::after {
-    bottom: 0;
-    height: 0.65rem;
-    border-block-start: 2px solid var(--trail);
-  }
-}
-
-
 .prototype-close { margin-block: clamp(2.75rem, 7vw, 6rem) 2rem; }
 .prototype-banner {
   min-height: clamp(18rem, 30vw, 23rem);
@@ -424,26 +194,28 @@
   .prototype-hero-art img { height: min(100%, 34rem); object-position: 68% top; }
   .prototype-hero-art::after { background: linear-gradient(0deg, var(--color-bg) 45%, color-mix(in srgb, var(--color-bg) 50%, transparent)); }
   .coop-decks__art { order: 1; }
-  .route-stage--right { padding-inline: 2.65rem 0; }
+
 }
 
 .landing__hero:has(.prototype-hero-art) .landing__title em { display: block; }
-.coop-decks__art, .prototype-split > *, .route-stage__body > *, .prototype-battle .combat-fighter, .prototype-section .combat-fighter { min-width: 0; }
+.coop-decks__art, .prototype-split > *, .prototype-battle .combat-fighter, .prototype-section .combat-fighter { min-width: 0; }
 .prototype-battle .ninja-card__chakra { flex-wrap: wrap; }
 .prototype-battle .intent__body { padding-inline: 0.45rem; }
 .prototype-battle .intent__amount { min-width: 2rem; padding-inline: 0.35rem; }
 .prototype-battle .ninja-card__rank { overflow-wrap: anywhere; }
 .prototype-battle .ninja-card__village { overflow-wrap: normal; }
 
+/* The text and the showcase share the same width boundary as the other sections. */
+.landing[data-theme-kind="multiplayer"] .landing__hero:has(.coop-hero-art) .landing__hero-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-copy {
+  justify-self: start;
+  text-align: left;
+}
 @media (min-width: 59rem) {
-  .landing[data-theme-kind="multiplayer"] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
-    max-width: 90rem;
-    grid-template-columns: minmax(23rem, 0.68fr) minmax(0, 1.32fr);
-    column-gap: clamp(1.25rem, 3vw, 3rem);
-  }
-  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__showcase { margin-block-start: clamp(6rem, 14vw, 13rem); }
-  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__actions { flex-flow: row nowrap; }
-  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__actions .btn-lg { min-width: 0; padding-inline: 0.85rem; text-align: center; white-space: nowrap; }
+  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-copy { width: 50%; }
+  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__actions { flex-flow: row wrap; }
 }
 @media (min-width: 48rem) and (max-width: 58.99rem) {
   .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
@@ -483,7 +255,7 @@
 }
 
 @media (min-width: 48rem) {
-  .route-stage .preview-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mission-route__steps .preview-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .coop-steps > li {

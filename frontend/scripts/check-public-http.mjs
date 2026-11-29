@@ -16,7 +16,7 @@ const themeHeadings = new Set();
 const showcaseMarkers = {
   cards: ['cards-fan__center', 'cards-combo__steps', 'cards-combo__bridge', 'card-display__effects'],
   rpg: ['data-testid="ninja-profile-card"', 'rpg-profile__affinity', 'rank-ladder'],
-  roguelite: ['mission-route__steps', 'route-fork', 'route-stage--boss', 'data-testid="enemy-intent"', 'mission-rank-b'],
+  roguelite: ['mission-route__steps', 'run-node-crossroads', 'mission-route__choices', 'run-node-boss', 'data-testid="enemy-intent"', 'mission-rank-b'],
   multiplayer: ['coop-duo-', 'mission-rank-d', 'preview-fan', 'coop-duel', 'prestige__villages'],
 };
 

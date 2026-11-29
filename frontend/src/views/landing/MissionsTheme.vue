@@ -5,6 +5,7 @@ import AppIcon from '../../components/ui/AppIcon.vue';
 import CombatFighter from '../../components/combat/CombatFighter.vue';
 import IntentDisplay from '../../components/combat/IntentDisplay.vue';
 import ItemBlock from '../../components/inventory/ItemBlock.vue';
+import MissionPathNode from '../../components/missions/MissionPathNode.vue';
 import MissionSelectionCard from '../../components/missions/MissionSelectionCard.vue';
 import { themeCopy } from '../../content/themeCopy.js';
 import { themeCards } from '../../content/themeCards.js';
@@ -71,64 +72,64 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
         </header>
 
         <ol class="mission-route__steps" role="list">
-          <li class="route-stage route-stage--opening">
-            <span class="route-stage__pin"><AppIcon name="pvp" /></span>
-            <div class="route-stage__body">
-              <h3>{{ copy.opening[0] }}</h3>
-              <p>{{ copy.opening[1] }}</p>
-              <CombatFighter :fighter="scout" :background-src="enemyArt" :role-label="fr ? 'Adversaire' : 'Enemy'" variant="enemy">
-                <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 28 }" /></template>
-              </CombatFighter>
+          <MissionPathNode
+            :node="{ id: 'opening', type: 'combat' }"
+            :index-label="1"
+            :title="copy.opening[0]"
+            :hint="copy.opening[1]"
+            status-label=""
+            is-first
+          >
+            <CombatFighter class="mission-route__fighter" :fighter="scout" :background-src="enemyArt" :role-label="fr ? 'Adversaire' : 'Enemy'" variant="enemy">
+              <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 28 }" /></template>
+            </CombatFighter>
+          </MissionPathNode>
+          <MissionPathNode
+            :node="{ id: 'merchant', type: 'event' }"
+            :index-label="2"
+            :title="copy.merchant[0]"
+            :hint="copy.merchant[1]"
+            status-label=""
+          >
+            <div class="preview-items">
+              <ItemBlock v-for="(item, i) in copy.items" :key="item" :item="itemIds[i]" :name="item" compact />
             </div>
-          </li>
-
-          <li class="route-stage route-stage--right">
-            <span class="route-stage__pin"><AppIcon name="store" /></span>
-            <div class="route-stage__body">
-              <h3>{{ copy.merchant[0] }}</h3>
-              <p>{{ copy.merchant[1] }}</p>
-              <div class="preview-items">
-                <ItemBlock v-for="(item, i) in copy.items" :key="item" :item="itemIds[i]" :name="item" compact />
+          </MissionPathNode>
+          <MissionPathNode
+            :node="{ id: 'crossroads', type: 'branch' }"
+            :index-label="3"
+            :title="copy.crossroads[0]"
+            :hint="copy.crossroads[1]"
+            status-label=""
+          >
+            <dl class="mission-route__choices">
+              <div v-for="[name, details] in copy.paths" :key="name">
+                <dt>{{ name }}</dt>
+                <dd>{{ details }}</dd>
               </div>
-            </div>
-          </li>
-
-          <li class="route-stage route-stage--fork">
-            <span class="route-stage__pin"><AppIcon name="target" /></span>
-            <div class="route-stage__body">
-              <header class="route-fork__intro">
-                <h3>{{ copy.crossroads[0] }}</h3>
-                <p>{{ copy.crossroads[1] }}</p>
-              </header>
-              <ul class="route-fork" role="list">
-                <li v-for="[name, details] in copy.paths" :key="name">
-                  <h4>{{ name }}</h4><p>{{ details }}</p>
-                </li>
-              </ul>
-            </div>
-          </li>
-
-          <li class="route-stage route-stage--right route-stage--encounters">
-            <span class="route-stage__pin"><AppIcon name="missions" /></span>
-            <div class="route-stage__body">
-              <h3>{{ copy.encounters[0] }}</h3>
-              <p>{{ copy.encounters[1] }}</p>
-              <MissionSelectionCard :mission="mission" :title="fr ? 'Mission — rang B' : 'Mission — rank B'" :path-summary="t('combat.branchedPathMeta', { short: 4, long: 5 })" />
-            </div>
-          </li>
-
-          <li class="route-stage route-stage--boss">
-            <span class="route-stage__pin"><AppIcon name="pvp" /></span>
-            <div class="route-stage__body">
-              <div class="route-stage__boss-copy">
-                <h3>{{ copy.boss[0] }}</h3>
-                <p>{{ copy.boss[1] }}</p>
-              </div>
-              <CombatFighter :fighter="warden" :background-src="bossArt" :role-label="fr ? 'Boss de rang B' : 'Rank B boss'" variant="enemy">
-                <template #aside><IntentDisplay :intent="{ type: 'defend', block: 8 }" /></template>
-              </CombatFighter>
-            </div>
-          </li>
+            </dl>
+          </MissionPathNode>
+          <MissionPathNode
+            :node="{ id: 'encounters', type: 'event' }"
+            :index-label="4"
+            :title="copy.encounters[0]"
+            :hint="copy.encounters[1]"
+            status-label=""
+          >
+            <MissionSelectionCard :mission="mission" :title="fr ? 'Mission — rang B' : 'Mission — rank B'" :path-summary="t('combat.branchedPathMeta', { short: 4, long: 5 })" />
+          </MissionPathNode>
+          <MissionPathNode
+            :node="{ id: 'boss', type: 'combat', boss: true }"
+            :index-label="5"
+            :title="copy.boss[0]"
+            :hint="copy.boss[1]"
+            status-label=""
+            is-last
+          >
+            <CombatFighter class="mission-route__fighter" :fighter="warden" :background-src="bossArt" :role-label="fr ? 'Boss de rang B' : 'Rank B boss'" variant="enemy">
+              <template #aside><IntentDisplay :intent="{ type: 'defend', block: 8 }" /></template>
+            </CombatFighter>
+          </MissionPathNode>
         </ol>
       </div>
     </section>

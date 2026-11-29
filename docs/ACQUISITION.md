@@ -147,6 +147,10 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 
 - 29 novembre 2026 — **En revue sur la PR #318.** Les heroes présentent uniquement les fiches natives. Le grand éventail de cinq cartes illustre la section des decks. Sur Missions, la fiche ennemie conduit le combat d’ouverture, le tracé bifurque visiblement au carrefour et le boss conserve l’illustration de sa fiche. [Captures FR/EN et vérifications](acq-003-1-composition/README.md).
 
+### Parcours Missions et hero Multijoueur
+
+- 29 novembre 2026 — **En revue sur la PR #318.** Le parcours de la landing Missions réutilise les étapes numérotées et le rail de l’écran Missions du jeu. Le texte du hero Multijoueur est aligné à gauche et surplombe les trois fiches sur toute la largeur du conteneur. [Captures et vérifications](acq-003-1-parcours/README.md).
+
 ### Historique
 - Initialisation : ACQ-001 prête pour audit ; ACQ-002 à ACQ-005 non validées. Aucun changement applicatif effectué.
 - 28 novembre 2026 — **ACQ-001, audit réalisé.** [Rapport et plan priorisé](ACQ-001-AUDIT.md). La landing publique est `/`. En production, le HTML brut ne contient aucun contenu de page et les URL robots/sitemap renvoient le shell SPA. Le rapport recommande le prérendu statique des pages publiques FR/EN.
