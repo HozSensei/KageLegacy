@@ -148,7 +148,7 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 
 ### ACQ-005.3 — Tableau de bord administrateur
 
-- 29 novembre 2026 — **Réalisation partielle en revue sur `codex/acq-005-3`.** Onglet FR/EN, API admin, cohortes scellées d’activation et de rétention des inscrits directs, conversion des invités et santé du processus. Migration rejouée sur MySQL 8.4 isolé. Tests d’accès, de scellement concurrent et de confidentialité, suite ACQ-005.2 (dont 100/10 après 90 expirations), lint, build, 91 tests frontend et contrôles Chromium. [Fichiers, formules, tests et limites](ACQ-005.3-TABLEAU-DE-BORD.md) · [Captures](acq-005-3-captures/README.md)
+- 29 novembre 2026 — **Réalisation partielle en revue dans la [PR #322](https://github.com/HozSensei/KageLegacy/pull/322).** Onglet FR/EN, API admin, cohortes scellées d’activation et de rétention des inscrits directs, conversion des invités et santé du processus. Migration rejouée sur MySQL 8.4 isolé. Tests d’accès, de scellement concurrent et de confidentialité, suite ACQ-005.2 (dont 100/10 après 90 expirations), lint, build, 91 tests frontend et contrôles Chromium. [Fichiers, formules, tests et limites](ACQ-005.3-TABLEAU-DE-BORD.md) · [Captures](acq-005-3-captures/README.md)
 - Les cascades d’expiration empêchent de publier des dénominateurs fiables pour les vues, parcours, sources, campagnes, pages, CTA et l’activation invitée. Une évolution de l’instrumentation reste à valider. Le comportement de suppression automatique en cas de panne analytics reste bloquant avant ACQ-005.4.
 
 ### ACQ-005.1 — Audit et proposition soumis à validation
