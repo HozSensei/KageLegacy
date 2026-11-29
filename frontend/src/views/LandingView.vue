@@ -1125,26 +1125,6 @@ async function playAsGuest() {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
   }
 
-  .landing[data-theme-kind='roguelite'] .landing__hero-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.65rem;
-  }
-
-  .landing[data-theme-kind='roguelite'] .landing__hero-copy {
-    justify-self: center;
-    max-width: 48rem;
-    text-align: center;
-  }
-
-  .landing[data-theme-kind='roguelite'] .landing__title,
-  .landing[data-theme-kind='roguelite'] .landing__lead {
-    max-width: none;
-  }
-
-  .landing[data-theme-kind='roguelite'] .landing__actions {
-    justify-content: center;
-  }
-
   .landing[data-theme-kind='multiplayer'] .landing__hero-body {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   }

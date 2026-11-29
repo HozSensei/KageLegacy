@@ -3,347 +3,378 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppIcon from '../../components/ui/AppIcon.vue';
 import { themeCopy } from '../../content/themeCopy.js';
-import bossImage from '../../assets/illustrations/bg-boss.webp';
+import bossImage from '../../assets/landing/mission-finale.webp';
+import guardArt from '../../assets/cards/garde-croisee.webp';
+import fistArt from '../../assets/cards/poing-rapide.webp';
 import LandingView from '../LandingView.vue';
+import BattlePreview from './BattlePreview.vue';
+import { battlePreviews } from './battlePreviews.js';
 import './themeLanding.css';
 
 defineOptions({ name: 'MissionsTheme' });
 
 const { locale } = useI18n();
 const copy = computed(() => themeCopy.roguelite[locale.value]);
-const mapIcons = ['pvp', 'store', 'target', 'missions', 'missions', 'pvp'];
+const itemIcons = ['inventory', 'target', 'journal'];
 </script>
 
 <template>
   <LandingView :theme="copy">
     <template #showcase>
-      <figure class="mission-map">
-        <ol class="mission-map__route" role="list">
-          <li v-for="(label, index) in copy.nodes" :key="index">
-            <span class="mission-map__node">
-              <AppIcon :name="mapIcons[index]" size="1.25rem" />
-              {{ label }}
-            </span>
-          </li>
-        </ol>
-        <figcaption>{{ copy.example }}</figcaption>
-      </figure>
+      <BattlePreview
+        class="mission-opening"
+        :image="battlePreviews.solo[locale]"
+        :caption="copy.battleCaption"
+        eager
+      />
     </template>
 
-    <section class="theme-section" data-theme-section>
-      <h2>{{ copy.provisions }}</h2>
-      <ol class="supply-ledger">
-        <li v-for="[icon, title, body] in copy.supplies" :key="icon">
-          <span class="supply-ledger__mark"><AppIcon :name="icon" size="1.5rem" /></span>
-          <div>
-            <h3>{{ title }}</h3>
-            <p>{{ body }}</p>
+    <section class="mission-route theme-section" data-theme-section aria-labelledby="mission-route-title">
+      <header class="mission-route__intro">
+        <h2 id="mission-route-title">{{ copy.route }}</h2>
+        <p>{{ copy.routeLead }}</p>
+      </header>
+
+      <ol class="mission-route__steps" role="list">
+        <li class="route-stage">
+          <span class="route-stage__pin"><AppIcon name="pvp" /></span>
+          <div class="route-stage__body">
+            <div class="route-stage__art" aria-hidden="true">
+              <img :src="guardArt" width="180" height="110" alt="" loading="lazy" />
+              <img :src="fistArt" width="180" height="110" alt="" loading="lazy" />
+            </div>
+            <div class="route-stage__copy">
+              <h3>{{ copy.opening[0] }}</h3>
+              <p>{{ copy.opening[1] }}</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="route-stage route-stage--right">
+          <span class="route-stage__pin"><AppIcon name="store" /></span>
+          <div class="route-stage__body">
+            <div class="route-stage__copy">
+              <h3>{{ copy.merchant[0] }}</h3>
+              <p>{{ copy.merchant[1] }}</p>
+              <ul class="route-items" role="list">
+                <li v-for="(item, index) in copy.items" :key="item">
+                  <AppIcon :name="itemIcons[index]" size="1.1rem" />
+                  <span>{{ item }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </li>
+
+        <li class="route-stage route-stage--fork">
+          <span class="route-stage__pin"><AppIcon name="target" /></span>
+          <div class="route-stage__body">
+            <div class="route-stage__copy">
+              <h3>{{ copy.crossroads[0] }}</h3>
+              <p>{{ copy.crossroads[1] }}</p>
+              <ul class="route-fork" role="list">
+                <li v-for="[name, details] in copy.paths" :key="name">
+                  <AppIcon name="missions" size="1.15rem" />
+                  <h4>{{ name }}</h4>
+                  <p>{{ details }}</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </li>
+
+        <li class="route-stage route-stage--right">
+          <span class="route-stage__pin"><AppIcon name="ryos" /></span>
+          <div class="route-stage__body">
+            <div class="route-stage__copy">
+              <h3>{{ copy.encounters[0] }}</h3>
+              <p>{{ copy.encounters[1] }}</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="route-stage route-stage--boss">
+          <span class="route-stage__pin"><AppIcon name="pvp" /></span>
+          <div class="route-stage__body">
+            <img :src="bossImage" alt="" width="704" height="274" loading="lazy" decoding="async" />
+            <div class="route-stage__copy">
+              <h3>{{ copy.boss[0] }}</h3>
+              <p>{{ copy.boss[1] }}</p>
+            </div>
           </div>
         </li>
       </ol>
-    </section>
-
-    <section class="theme-section" data-theme-section>
-      <div class="boss-brief">
-        <img :src="bossImage" alt="" loading="lazy" decoding="async" />
-        <div class="boss-brief__copy">
-          <AppIcon name="target" size="1.75rem" />
-          <h2>{{ copy.boss }}</h2>
-          <p>{{ copy.bossLead }}</p>
-        </div>
-      </div>
     </section>
   </LandingView>
 </template>
 
 <style scoped>
-.mission-map {
-  --trail: #d1a871;
-  position: relative;
-  margin: 0;
-  padding: clamp(0.7rem, 3vw, 1.65rem);
-  border: 1px solid #968062;
-  border-radius: var(--radius-lg);
-  background:
-    repeating-radial-gradient(ellipse at 8% 8%, transparent 0 15px, #dfc59024 16px, transparent 18px 24px),
-    repeating-radial-gradient(ellipse at 90% 60%, transparent 0 17px, #93a57636 18px, transparent 20px 30px),
-    linear-gradient(140deg, #25352a, #343326 50%, #25251c);
-  color: #fff4d7;
+.mission-opening {
+  align-self: center;
 }
 
-.mission-map__route {
+.mission-route {
+  --trail: var(--color-gold);
+  --trail-rest: color-mix(in srgb, var(--trail) 38%, var(--color-line));
+  --rail-x: 1rem;
+  --stage-gap: clamp(1.35rem, 4vw, 3.25rem);
+  background:
+    repeating-radial-gradient(ellipse at 0% 15%, transparent 0 32px, color-mix(in srgb, var(--trail) 8%, transparent) 33px, transparent 35px 45px),
+    repeating-radial-gradient(ellipse at 100% 73%, transparent 0 45px, color-mix(in srgb, var(--color-leaf) 9%, transparent) 46px, transparent 49px 61px);
+}
+
+.mission-route__intro {
+  margin-bottom: clamp(1.75rem, 5vw, 3.25rem);
+}
+
+.mission-route__steps {
+  position: relative;
+  display: grid;
+  gap: var(--stage-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  isolation: isolate;
+}
+
+.mission-route__steps::before,
+.mission-route__steps::after {
+  position: absolute;
+  z-index: -1;
+  inset: 1rem auto 1rem var(--rail-x);
+  width: 2px;
+  background: var(--trail-rest);
+  content: '';
+}
+
+.mission-route__steps::after {
+  background: var(--trail);
+  transform-origin: top;
+}
+
+.route-stage {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: 2.65rem;
+}
+
+.route-stage__pin {
+  position: absolute;
+  top: 0.55rem;
+  left: var(--rail-x);
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--trail);
+  border-radius: 50%;
+  background: var(--color-bg-soft);
+  color: var(--trail);
+  transform: translateX(-50%);
+}
+
+.route-stage__body {
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-soft);
+}
+
+.route-stage__copy {
+  padding: clamp(0.85rem, 2.3vw, 1.55rem);
+}
+
+.route-stage h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 800 clamp(1.2rem, 2.4vw, 1.95rem)/1.15 var(--font-display);
+}
+
+.route-stage p {
+  margin-top: 0.5rem;
+}
+
+.route-stage__art {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem 0.65rem;
-  margin: 0;
+  gap: 2px;
+  background: var(--color-line);
+}
+
+.route-stage__art img {
+  width: 100%;
+  height: clamp(4.2rem, 10vw, 7rem);
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.route-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.7rem;
+  margin: 0.9rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.mission-map__route li {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  min-width: 0;
-}
-
-.mission-map__route li:nth-child(-n+3),
-.mission-map__route li:last-child {
-  grid-column: 1 / -1;
-}
-
-.mission-map__route li:not(:last-child)::after {
-  position: absolute;
-  inset: 100% auto auto 50%;
-  width: 0;
-  height: 1.15rem;
-  border-left: 2px dotted var(--trail);
-  content: '';
-}
-
-.mission-map__route li:nth-child(3)::after {
-  inset-inline: 25% 25%;
-  width: auto;
-  height: 1.15rem;
-  border: 2px dotted var(--trail);
-  border-top: 0;
-  border-bottom: 0;
-}
-
-.mission-map__route li:nth-child(3)::before,
-.mission-map__route li:nth-child(4)::before,
-.mission-map__route li:nth-child(5)::before {
-  position: absolute;
-  top: calc(100% + 0.55rem);
-  inset-inline: 25%;
-  border-top: 2px dotted var(--trail);
-  content: '';
-}
-
-.mission-map__route li:nth-child(4)::before {
-  inset-inline: 50% -0.35rem;
-}
-
-.mission-map__route li:nth-child(5)::before {
-  inset-inline: -0.35rem 50%;
-}
-
-.mission-map__node {
-  position: relative;
-  display: inline-flex;
+.route-items li {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--trail);
-  border-radius: 0.3rem;
-  background: #24281e;
-  color: inherit;
-  text-align: center;
-  font: 750 clamp(0.75rem, 2.1vw, 0.96rem)/1.2 var(--font-display);
+  gap: 0.35rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
 }
 
-.mission-map__node svg {
+.route-items svg,
+.route-fork svg {
   flex: none;
   color: var(--trail);
 }
 
-.mission-map__route li:last-child .mission-map__node {
-  background: #653a2d;
-}
-
-.mission-map figcaption {
-  margin-top: 0.85rem;
-  color: #efdfc3;
-  font-size: 0.76rem;
-  text-align: center;
-}
-
-.supply-ledger {
+.route-fork {
+  --fork-gap: clamp(0.35rem, 1.5vw, 1.15rem);
+  position: relative;
   display: grid;
-  margin: 1.5rem 0 0;
-  padding: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fork-gap);
+  margin: 0.8rem 0 0;
+  padding: 1.3rem 0;
   list-style: none;
 }
 
-.supply-ledger li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(0.8rem, 3vw, 1.75rem);
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.supply-ledger li:first-child {
-  border-top: 1px solid var(--color-line);
-}
-
-.supply-ledger__mark {
-  display: grid;
-  width: 2.65rem;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: 50%;
-  color: var(--color-vermilion);
-}
-
-.supply-ledger h3 {
-  margin: 0;
-  font: 800 1.25rem/1.2 var(--font-display);
-}
-
-.supply-ledger p {
-  margin-top: 0.35rem;
-}
-
-.boss-brief {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  min-height: 19rem;
-  align-items: end;
-  padding: clamp(1rem, 4vw, 2.75rem);
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: #181117;
-  color: #fff5e4;
-}
-
-.boss-brief img,
-.boss-brief::before {
+.route-fork::before,
+.route-fork::after {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.boss-brief img {
-  z-index: -2;
-  object-fit: cover;
-}
-
-.boss-brief::before {
-  z-index: -1;
-  background: linear-gradient(18deg, #181117 18%, #181117e8 44%, #18111720 90%);
+  left: 50%;
+  height: 0.65rem;
+  border-inline-start: 1px solid var(--trail);
   content: '';
 }
 
-.boss-brief__copy {
-  max-width: 34rem;
+.route-fork::before { top: 0; }
+.route-fork::after { bottom: 0; }
+
+.route-fork li {
+  position: relative;
+  min-width: 0;
+  padding: clamp(0.45rem, 1.6vw, 1rem);
+  border: 1px solid var(--trail-rest);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
 }
 
-.boss-brief__copy svg {
-  margin-bottom: 0.5rem;
-  color: #efbd78;
+.route-fork li::before,
+.route-fork li::after {
+  position: absolute;
+  width: calc(50% + var(--fork-gap) / 2);
+  height: 0.65rem;
+  border-inline-start: 1px solid var(--trail);
+  content: '';
 }
 
-.boss-brief h2,
-.boss-brief p {
-  color: inherit;
+.route-fork li::before {
+  top: -0.65rem;
+  border-block-start: 1px solid var(--trail);
 }
 
-@media (min-width: 48rem) {
-  .mission-map__route {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(2.4rem, auto));
-    align-items: stretch;
-    gap: 0.65rem;
-  }
+.route-fork li::after {
+  bottom: -0.65rem;
+  border-block-end: 1px solid var(--trail);
+}
 
-  .mission-map__route li {
-    grid-row: 1 / 3;
-    place-items: center;
-  }
+.route-fork li:first-child::before,
+.route-fork li:first-child::after {
+  left: 50%;
+}
 
-  .mission-map__route li:nth-child(1) { grid-column: 1; }
-  .mission-map__route li:nth-child(2) { grid-column: 2; }
-  .mission-map__route li:nth-child(3) { grid-column: 3; }
-  .mission-map__route li:nth-child(4) { grid-column: 4; grid-row: 1; }
-  .mission-map__route li:nth-child(5) { grid-column: 4; grid-row: 2; }
-  .mission-map__route li:nth-child(6) { grid-column: 5; }
+.route-fork li:last-child::before,
+.route-fork li:last-child::after {
+  right: 50%;
+  border-inline-start: 0;
+  border-inline-end: 1px solid var(--trail);
+}
 
-  .mission-map__route li:nth-child(n)::after,
-  .mission-map__route li:nth-child(n)::before {
-    display: none;
-  }
+.route-fork h4 {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.875rem, 1.8vw, 1.2rem);
+  overflow-wrap: break-word;
+}
 
-  .mission-map__route li:nth-child(-n+2)::after,
-  .mission-map__route li:nth-child(3)::before,
-  .mission-map__route li:nth-child(4)::after,
-  .mission-map__route li:nth-child(5)::after,
-  .mission-map__route li:nth-child(4)::before,
-  .mission-map__route li:nth-child(5)::before {
-    display: block;
-    inset: 50% auto auto 50%;
-    width: calc(100% + 0.65rem);
-    height: 0;
-    border: 0;
-    border-top: 2px dotted var(--trail);
-    content: '';
-  }
+.route-fork p {
+  font-size: 0.85rem;
+}
 
-  .mission-map__route li:nth-child(4)::after,
-  .mission-map__route li:nth-child(5)::after {
-    width: calc(50% + 0.65rem);
-  }
-
-  .mission-map__route li:nth-child(4)::before,
-  .mission-map__route li:nth-child(5)::before {
-    inset-inline-start: -0.65rem;
-    width: calc(50% + 0.65rem);
-  }
-
-  .mission-map__route li:nth-child(3)::before {
-    width: calc(50% + 0.65rem);
-  }
-
-  .mission-map__route li:nth-child(6)::after {
-    position: absolute;
-    display: block;
-    inset: 50% 50% auto 0;
-    width: auto;
-    height: 0;
-    border: 0;
-    border-top: 2px dotted var(--trail);
-    content: '';
-  }
-
-  .mission-map__route li:nth-child(3)::after,
-  .mission-map__route li:nth-child(6)::before {
-    position: absolute;
-    display: block;
-    inset: 25% -0.65rem 25% 50%;
-    width: auto;
-    height: auto;
-    border: 0;
-    border-inline-end: 2px dotted var(--trail);
-    content: '';
-  }
-
-  .mission-map__route li:nth-child(6)::before {
-    inset-inline: 0 50%;
-    border-inline-end: 0;
-    border-inline-start: 2px dotted var(--trail);
-  }
-
-  .mission-map__node {
-    z-index: 1;
-  }
+.route-stage--boss img {
+  display: block;
+  width: 100%;
+  height: clamp(6rem, 13vw, 10rem);
+  object-fit: cover;
+  object-position: center 43%;
 }
 
 @media (min-width: 48rem) {
-  .supply-ledger {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+  .mission-route {
+    --rail-x: 50%;
   }
 
-  .supply-ledger li {
-    grid-template-columns: 1fr;
-    border-top: 1px solid var(--color-line);
+  .mission-route__intro {
+    text-align: center;
   }
+
+  .mission-route__intro h2,
+  .mission-route__intro p {
+    margin-inline: auto;
+  }
+
+  .route-stage {
+    width: 100%;
+    padding-inline: 0 calc(50% + 2rem);
+  }
+
+  .route-stage--right {
+    padding-inline: calc(50% + 2rem) 0;
+  }
+
+  .route-stage--fork {
+    padding-inline: 12%;
+  }
+
+  .route-stage--fork .route-stage__body {
+    margin-top: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .mission-route__steps {
+      view-timeline-name: --mission-route;
+    }
+
+    .mission-route__steps::after {
+      animation: reveal-route linear both;
+      animation-timeline: --mission-route;
+      animation-range: entry 10% exit 90%;
+    }
+
+    .route-stage__body {
+      animation: reveal-stage linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes reveal-route {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes reveal-stage {
+  from { opacity: 0.8; transform: translateY(0.55rem); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

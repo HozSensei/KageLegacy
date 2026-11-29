@@ -1,6 +1,6 @@
 # ACQ-003.1 — Captures pleine page
 
-Pages françaises dans Chromium, session anonyme, thème encre par défaut. Les captures couvrent toute la page à 390 et 1 440 px de largeur. Les variantes anglaises ont été vérifiées séparément aux mêmes largeurs.
+Pages françaises dans Chromium, session anonyme, thème encre par défaut. Les captures couvrent toute la page à 390 et 1 440 px de largeur. Captures mises à jour après le complément de revue de la PR #318, avec mouvement réduit. Les variantes anglaises ont été vérifiées séparément.
 
 | Page | Mobile · 390 px | Bureau · 1 440 px |
 | --- | --- | --- |

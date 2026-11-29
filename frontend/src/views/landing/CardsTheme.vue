@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CardDisplay from '../../components/cards/CardDisplay.vue';
+import StatusIcon from '../../components/combat/StatusIcon.vue';
 import AppIcon from '../../components/ui/AppIcon.vue';
 import { themeCopy } from '../../content/themeCopy.js';
 import { themeCards } from '../../content/themeCards.js';
@@ -14,6 +15,7 @@ defineOptions({ name: 'CardsTheme' });
 const { locale } = useI18n();
 const copy = computed(() => themeCopy.cards[locale.value]);
 const [lance, strike, guard, illusion, elixir, storm] = themeCards;
+const vulnerability = lance.effects.find(effect => effect.status === 'vulnerable');
 </script>
 
 <template>
@@ -28,16 +30,23 @@ const [lance, strike, guard, illusion, elixir, storm] = themeCards;
 
     <section class="theme-section cards-combo" data-theme-section>
       <h2>{{ copy.combo }}</h2>
-      <ol class="cards-combo__steps">
-        <li>
+      <div class="cards-combo__steps">
+        <article class="cards-combo__step">
+          <h3>{{ copy.setupLabel }}</h3>
           <CardDisplay :card="lance" :interactive="false" />
           <p>{{ copy.setup }}</p>
-        </li>
-        <li>
+        </article>
+        <div class="cards-combo__bridge">
+          <span>{{ copy.bridge }}</span>
+          <StatusIcon :status="{ key: vulnerability.status, duration: vulnerability.duration }" />
+          <AppIcon name="arrow-right" size="2.15rem" class="cards-combo__arrow" />
+        </div>
+        <article class="cards-combo__step">
+          <h3>{{ copy.payoffLabel }}</h3>
           <CardDisplay :card="strike" :interactive="false" />
           <p>{{ copy.payoff }}</p>
-        </li>
-      </ol>
+        </article>
+      </div>
     </section>
 
     <section class="theme-section" data-theme-section>
@@ -100,14 +109,11 @@ const [lance, strike, guard, illusion, elixir, storm] = themeCards;
 
 .cards-combo__steps {
   display: grid;
-  gap: clamp(1rem, 4vw, 3rem);
+  gap: clamp(0.6rem, 2vw, 1.25rem);
   margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: combo;
 }
 
-.cards-combo__steps li {
+.cards-combo__step {
   display: grid;
   align-content: start;
   justify-items: center;
@@ -117,30 +123,37 @@ const [lance, strike, guard, illusion, elixir, storm] = themeCards;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-bg-soft);
-  counter-increment: combo;
+}
+
+.cards-combo__step h3 {
+  margin: 0;
+  font: 800 clamp(1rem, 2vw, 1.35rem)/1.25 var(--font-display);
+}
+
+.cards-combo__bridge {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  color: var(--color-ink-muted);
+  font-size: 0.85rem;
+}
+
+.cards-combo__bridge :deep(.status-icon) {
+  animation: none;
+}
+
+.cards-combo__arrow {
+  color: var(--color-vermilion);
+  transform: rotate(90deg);
 }
 
 .cards-combo__steps :deep(.card-display) {
   width: min(100%, 15.5rem);
 }
 
-.cards-combo__steps p {
-  display: flex;
-  align-items: start;
-  gap: 0.75rem;
+.cards-combo__step p {
   max-width: 34ch;
-}
-
-.cards-combo__steps p::before {
-  display: grid;
-  flex: 0 0 1.65rem;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: 50%;
-  color: var(--color-ink);
-  font-weight: 800;
-  content: counter(combo);
 }
 
 .card-selection__hint {
@@ -192,7 +205,11 @@ const [lance, strike, guard, illusion, elixir, storm] = themeCards;
 
 @media (min-width: 38rem) {
   .cards-combo__steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .cards-combo__arrow {
+    transform: none;
   }
 }
 </style>

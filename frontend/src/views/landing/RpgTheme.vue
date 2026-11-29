@@ -118,17 +118,6 @@ const stats = { hp: 112, maxHp: 112, armor: 5, chakra: 5, maxChakra: 5 };
   padding: 0.9rem 0 0.75rem;
 }
 
-.rpg-profile::before {
-  position: absolute;
-  z-index: -1;
-  inset: 4% 7% 12% -2%;
-  border: 1px solid color-mix(in srgb, var(--theme-accent) 55%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--theme-accent) 10%, transparent);
-  transform: rotate(-3deg);
-  content: '';
-}
-
 .rpg-profile__portrait {
   display: block;
   width: 100%;
