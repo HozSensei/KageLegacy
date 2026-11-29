@@ -36,6 +36,7 @@ const deckFan = [themeCards[3], themeCards[2], themeCards[0], themeCards[1], the
         <div class="coop-battle__fighters">
           <CombatFighter :fighter="akiha" :portrait-src="akiha.portrait" :role-label="fr ? 'Hôte' : 'Host'" />
           <CombatFighter :fighter="ren" :portrait-src="ren.portrait" :role-label="fr ? 'Partenaire' : 'Partner'" />
+          <span class="arena__vs" aria-hidden="true"><span>{{ t('common.vs') }}</span></span>
           <CombatFighter :fighter="ronin" :background-src="enemyArt" :role-label="fr ? 'Adversaire' : 'Enemy'" variant="enemy">
             <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 26 }" target-label="Akiha" /></template>
           </CombatFighter>
