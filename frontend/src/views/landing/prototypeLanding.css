@@ -1,0 +1,295 @@
+.mission-route > .prototype-wrap {
+  max-width: 56rem;
+}
+
+.mission-route__intro { margin-bottom: clamp(1.25rem, 4vw, 2.5rem); }
+.mission-route__intro p { max-width: 58ch; }
+
+.mission-route__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-route__steps .run-node--first .run-node__marker::before { top: 2rem; }
+.mission-route__steps .run-node--last .run-node__marker::before { bottom: auto; height: 2.55rem; }
+.mission-route__steps .run-node__hint { max-width: 62ch; }
+.mission-route__steps .run-node__extra { padding-block-end: 1rem; }
+.landing:is([data-theme-kind='multiplayer'], [data-theme-kind='roguelite']) .landing__hero {
+  position: relative;
+  isolation: isolate;
+}
+.prototype-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.prototype-hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.prototype-hero-art::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, var(--color-bg), transparent 70%),
+    linear-gradient(90deg, var(--color-bg), transparent 95%);
+  content: '';
+}
+.coop-hero-art img { height: min(100%, 54rem); object-position: 68% 38%; }
+.coop-hero-art::after {
+  background:
+    linear-gradient(0deg, var(--color-bg) 12%, transparent 82%),
+    linear-gradient(90deg, var(--color-bg), transparent 85%);
+}
+.mission-hero-art img { filter: brightness(0.78) saturate(0.76); }
+.landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding-top: clamp(3rem, 9vw, 8rem);
+}
+.landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__showcase { grid-area: auto; }
+.landing__hero:has(.prototype-hero-art) .landing__title em { color: var(--theme-accent); font-style: normal; }
+
+.prototype-wrap { width: min(100% - 2 * var(--space-gutter), 72rem); margin-inline: auto; }
+.prototype-section { padding-block: clamp(2.75rem, 7vw, 6rem); }
+.prototype-section h2, .prototype-banner h2 {
+  font: 800 clamp(1.95rem, 4.5vw, 3.65rem)/1 var(--font-display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.prototype-section :where(.coop-steps > li, .mission-resources > article) > h3, .prestige h2 { font: 800 clamp(1.15rem, 2vw, 1.6rem)/1.15 var(--font-display); }
+.prototype-section :where(.prototype-split, .prototype-split > div, .coop-steps > li, .mission-resources > article, .mission-route__intro) > p, .prestige p, .prototype-banner p { margin-block-start: 0.65rem; color: var(--color-ink-muted); }
+.prototype-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.4rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.prototype-battle {
+  margin: 0;
+  min-width: 0;
+  text-shadow: 0 2px 8px var(--color-bg);
+}
+.prototype-battle .combat-fighter > .t-kicker { display: none; }
+.prototype-pair, .coop-battle__fighters, .preview-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(0.45rem, 1.3vw, 0.9rem);
+}
+.coop-battle__fighters {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto minmax(0, 1fr);
+  align-items: stretch;
+}
+.coop-battle__fighters .arena__vs {
+  position: static;
+  display: grid;
+  place-self: center;
+  width: 2rem;
+  height: 2rem;
+  transform: rotate(45deg);
+}
+@media (max-width: 47.99rem) {
+  .coop-battle__fighters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr auto 1fr;
+    row-gap: 1rem;
+  }
+  .coop-battle__fighters > .arena__vs,
+  .coop-battle__fighters > :last-child { grid-column: 1 / -1; }
+}
+
+.coop-steps, .mission-resources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mission-resources > article {
+  padding: 1rem;
+  border-block-start: 1px solid var(--color-line);
+  background: linear-gradient(var(--color-bg-soft), transparent);
+}
+.coop-steps .mission-card, .coop-steps .preview-items { margin-block-start: 0.8rem; }
+.coop-route-preview {
+  display: grid;
+  gap: 0.55rem;
+  padding-inline-start: 1rem;
+  margin-block-start: 1rem;
+  border-inline-start: 1px solid var(--theme-accent);
+  list-style: disc;
+}
+.coop-route-preview li::marker { color: var(--theme-accent); }
+.coop-decks {
+  background: radial-gradient(ellipse at 25% 50%, color-mix(in srgb, var(--theme-accent) 15%, transparent), transparent 56%);
+  border-block: 1px solid var(--color-line);
+}
+.coop-decks__art .preview-fan {
+  --fan-card-width: 13rem;
+  --fan-overlap: -8%;
+}
+.coop-decks .prototype-split {
+  width: min(100% - 2 * var(--space-gutter), 84rem);
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+}
+.mission-collection { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+.mission-collection .preview-fan { --fan-card-width: 13rem; }
+.prestige {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.4rem clamp(1.6rem, 6vw, 5rem);
+  padding-block: clamp(1.3rem, 4vw, 3rem);
+  border-block-start: 1px solid var(--color-line);
+}
+.prestige > div { flex: 1 1 18rem; }
+.prestige__villages { display: flex; flex-wrap: wrap; gap: clamp(0.5rem, 2vw, 1.4rem); margin: 0; padding: 0; list-style: none; }
+.prestige__villages li { display: grid; justify-items: center; gap: 0.5rem; font-size: 0.75rem; }
+.prestige__villages svg {
+  box-sizing: content-box;
+  width: clamp(1.5rem, 3.5vw, 2.75rem);
+  height: auto;
+  padding: clamp(0.55rem, 1.35vw, 1rem);
+  color: white;
+  background: var(--village);
+  clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
+}
+
+.mission-briefing { display: grid; grid-template-columns: 0.8fr 2fr; gap: 1.5rem; align-items: start; }
+.mission-resources { margin: 0; }
+.mission-resources svg { color: var(--theme-accent); margin-block-end: 0.6rem; }
+.prototype-close { margin-block: clamp(2.75rem, 7vw, 6rem) 2rem; }
+.prototype-banner {
+  min-height: clamp(18rem, 30vw, 23rem);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: clamp(1rem, 5vw, 3rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.prototype-banner__art, .prototype-banner::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.prototype-banner__art {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 48%;
+}
+.prototype-banner::before {
+  z-index: -1;
+  background: linear-gradient(90deg, var(--color-bg) 5%, color-mix(in srgb, var(--color-bg) 84%, transparent) 40%, transparent);
+  content: '';
+}
+.prototype-banner h2, .prototype-banner p { max-width: 24ch; }
+
+@media (max-width: 58rem) {
+  .mission-briefing { grid-template-columns: 1fr; }
+}
+@media (max-width: 47.99rem) {
+  .prototype-split, .coop-steps, .mission-resources { grid-template-columns: 1fr; }
+  .prototype-hero-art img { height: min(100%, 34rem); object-position: 68% top; }
+  .prototype-hero-art::after { background: linear-gradient(0deg, var(--color-bg) 45%, color-mix(in srgb, var(--color-bg) 50%, transparent)); }
+  .coop-decks__art { order: 1; }
+
+}
+
+.landing__hero:has(.prototype-hero-art) .landing__title em { display: block; }
+.coop-decks__art, .prototype-split > *, .prototype-battle .combat-fighter, .prototype-section .combat-fighter { min-width: 0; }
+.prototype-battle .ninja-card__chakra { flex-wrap: wrap; }
+.prototype-battle .intent__body { padding-inline: 0.45rem; }
+.prototype-battle .intent__amount { min-width: 2rem; padding-inline: 0.35rem; }
+.prototype-battle .ninja-card__rank { overflow-wrap: anywhere; }
+.prototype-battle .ninja-card__village { overflow-wrap: normal; }
+
+/* The text and the showcase share the same width boundary as the other sections. */
+.landing[data-theme-kind="multiplayer"] .landing__hero:has(.coop-hero-art) .landing__hero-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-copy {
+  justify-self: start;
+  text-align: left;
+}
+@media (min-width: 59rem) {
+  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-copy { width: 50%; }
+  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__actions { flex-flow: row wrap; }
+}
+@media (min-width: 48rem) and (max-width: 58.99rem) {
+  .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__showcase { width: 100%; }
+  .coop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 47.99rem) {
+  .prototype-split, .coop-steps, .mission-resources, .mission-briefing { grid-template-columns: minmax(0, 1fr); }
+  .mission-route__steps { grid-template-columns: minmax(0, 1fr); }
+  .prototype-battle .ninja-card__head, .coop-duel .ninja-card__head { display: grid; }
+  .prototype-battle .ninja-card__chakra, .coop-duel .ninja-card__chakra { flex-wrap: wrap; }
+}
+@media (max-width: 23rem) {
+  .prototype-battle .ninja-card__hp { min-width: 0; padding-inline: 0.45rem; }
+  .prototype-battle .ninja-card__hp-value { gap: 0.25rem; }
+  .prototype-battle .ninja-card__hp-now { font-size: 2rem; }
+  .preview-items { grid-template-columns: minmax(0, 1fr); }
+}
+
+.coop-route-preview__branches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-block-start: 0.45rem;
+  padding-inline-start: 0;
+  list-style: none;
+}
+.coop-route-preview__branches li {
+  padding: 0.3rem;
+  border-block-start: 1px solid var(--theme-accent);
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+
+.coop-steps > li {
+  min-width: 0;
+  padding-block-start: 0.8rem;
+  border-block-start: 1px solid var(--color-line);
+}
+.coop-step-number {
+  display: block;
+  margin-block-end: 0.65rem;
+  color: var(--theme-accent);
+  font: 800 clamp(1.8rem, 4vw, 2.85rem)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.coop-duel__profiles { position: relative; gap: clamp(2.4rem, 5vw, 3.9rem); }
+.coop-duel .arena__vs { display: grid; z-index: 2; }
+@media (max-width: 48rem) {
+  .coop-duel .arena__vs { width: 1.65rem; height: 1.65rem; font-size: 0.65rem; }
+  .coop-decks .prototype-split, .mission-collection { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 16rem) {
+  :is(.prototype-battle, .coop-duel) .ninja-card__arts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 36rem) {
+  .coop-decks__art .preview-fan { --fan-card-width: 35%; --fan-overlap: -6%; }
+}
+@media (max-width: 23rem) {
+  .coop-duel__profiles { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .coop-duel .arena__vs {
+    position: static;
+    justify-self: center;
+    transform: rotate(45deg);
+  }
+}

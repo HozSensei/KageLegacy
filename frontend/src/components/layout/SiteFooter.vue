@@ -3,8 +3,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import BrandMark from '../ui/BrandMark.vue';
-import { publicPath, themeKinds } from '../../publicPages.js';
-import { themeCopy } from '../../content/themeCopy.js';
+import { publicPath, themeKinds, themeLabels } from '../../publicPages.js';
 import { useAuthStore } from '../../stores/auth';
 
 defineOptions({ name: 'SiteFooter' });
@@ -67,7 +66,7 @@ const accountNote = computed(() => {
           <router-link :to="publicPath('rules', locale)">{{ t('rules.link') }}</router-link>
           <template v-if="route.meta.publicPage">
             <router-link v-for="kind in themeKinds" :key="kind" :to="publicPath(kind, locale)">
-              {{ themeCopy[kind][locale].label }}
+              {{ themeLabels[kind][locale] }}
             </router-link>
           </template>
           <router-link to="/legal">{{ t('footer.legal') }}</router-link>

@@ -5,6 +5,7 @@ import bossBackground from '../../assets/illustrations/bg-boss.webp';
 import enemyBackground from '../../assets/illustrations/bg-ennemi.webp';
 import { localizedName } from '../../utils/localeContent.js';
 import { ninjaRankLabel } from '../../utils/ninjaProfile.js';
+import NinjaPortrait from '../player/NinjaPortrait.vue';
 import NinjaProfileCard from '../player/NinjaProfileCard.vue';
 import StatusIcon from './StatusIcon.vue';
 
@@ -15,6 +16,8 @@ const props = defineProps({
   variant: { type: String, default: 'ninja' },
   /** Valeurs des arts du combattant ; à défaut, celles exposées par le combattant lui-même. */
   arts: { type: Object, default: null },
+  backgroundSrc: { type: String, default: null },
+  portraitSrc: { type: String, default: null },
   showPiles: { type: Boolean, default: false },
 });
 
@@ -33,7 +36,7 @@ const stats = computed(() => ({
 }));
 const background = computed(() => {
   if (!isEnemy.value) return null;
-  return props.fighter.boss ? bossBackground : enemyBackground;
+  return props.backgroundSrc || (props.fighter.boss ? bossBackground : enemyBackground);
 });
 const chain = computed(() => {
   const type = props.fighter.previousCardStatType;
@@ -57,6 +60,9 @@ const chain = computed(() => {
       :arts="arts ?? fighter.stats"
       :background="background"
     >
+      <template v-if="portraitSrc" #portrait>
+        <NinjaPortrait :portrait-src="portraitSrc" :name="name" />
+      </template>
       <template #statuses>
         <div
           v-if="fighter.statuses?.length"

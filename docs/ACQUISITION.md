@@ -75,7 +75,7 @@ Statut : IMPLÉMENTÉ — PR #317 fusionnée ; validation visuelle refusée, cor
 - Branche dédiée et PR ; aucune fusion ni déploiement sans accord. ACQ-004 et ACQ-005 hors périmètre.
 
 ### ACQ-003.1 — Refonte visuelle et éditoriale des landing pages
-Statut : VALIDÉ — correction prioritaire avant ACQ-004/005.
+Statut : EN REVUE — refonte et complément sur `codex/acq-003-1` (PR #318), validation visuelle finale en attente.
 
 Le propriétaire a constaté sur les pages déployées un hero trop haut avec vide après le CTA, une rupture de couleur de fond, un début de section masqué, des compositions répétitives image/texte, des paysages réutilisés sans rapport avec les mécaniques et des textes trop courts. ACQ-003 est techniquement réalisée mais sa qualité visuelle n'est pas acceptée. Ne pas se limiter à ajuster les marges ou remplacer les images.
 
@@ -118,6 +118,44 @@ UTM, mesure visiteurs/invités/inscrits, activation, rétention, partage de cart
 Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobile et desktop, routes existantes. Ne pas changer le gameplay ni activer la monétisation. Éviter les dépendances et refactorings disproportionnés. Implémentations sur branche dédiée avec PR et tests ; ne pas fusionner ni déployer sans accord.
 
 ## Suivi
+
+### Intervention sur la PR #318
+
+- 29 novembre 2026 — **ACQ-003.1 implémentée sur `codex/acq-003-1`.** Quatre compositions bilingues réutilisent le header, le footer et les CTA. Cartes : éventail, sélection à défilement horizontal et enchaînement Lance de foudre → Frappe opportuniste. RPG : composant de fiche existant alimenté par Akiha, personnage fictif, suivi d’une progression des rangs, de talents du catalogue et des villages. Roguelite : carte schématique avec bifurcation, ressources et boss. Multijoueur : duel contre un deck figé, exemple de salon coopératif et prestige des villages. Les nouveaux visuels utilisent les illustrations et portraits du jeu. [Captures pleine page des quatre thèmes en FR](acq-003-1-captures/README.md).
+- **Fichiers ACQ-003.1** — Vues et styles dans `frontend/src/views/landing/`, cadre commun dans `LandingView.vue`, textes et cartes dans `frontend/src/content/themeCopy.js` et `themeCards.js`, dérivés WebP dans `frontend/src/assets/landing/`. Les composants `CardDisplay.vue` et `NinjaProfileCard.vue` proposent respectivement une présentation statique et un emplacement optionnel pour le portrait. Le routeur public et le prérendu chargent les styles de chaque composition. Les contrôles HTML et HTTP sont dans `frontend/scripts/check-public-http.mjs`.
+- **Tests ACQ-003.1** — Build Vite, lint frontend/backend, 91 tests frontend et 164 tests du moteur de combat. Contrôles HTTP sur Nginx de production avec API locale, validation des fichiers d’image, statuts et métadonnées des douze URL. Les métadonnées concordent avec `main` et les exemples de cartes concordent avec le catalogue du seed. Chromium a vérifié les huit pages à 320, 390, 768 et 1 440 px, avec et sans JS, ainsi que les hauteurs courtes, la transition au défilement, les liens FR/EN, le clavier, la restitution du focus et les états de session. Les CTA invité et inscription ont été vérifiés sur MySQL isolé en FR et EN jusqu’au wizard puis au hub.
+- **Poids public ACQ-003.1** — Transfert initial mesuré à 1 440 × 900, une visite à cache froid par URL française sur chaque build Nginx, avant défilement. Valeurs en kB décimaux, corps de réponse encodés. Accueil 888 → 886, règles 533 → 531, cartes 923 → 538, RPG 793 → 602, roguelite 1 005 → 562, multijoueur 1 019 → 463. Le JS des thèmes augmente d’environ 3 à 11 kB compressés, avec la plus forte hausse sur la fiche RPG. Les images expliquent la baisse du total. Cette comparaison locale dépend du chargement différé de Chromium et ne mesure pas les performances terrain.
+- **Limites ACQ-003.1** — La revue visuelle des captures par le propriétaire reste requise. Le débordement des pages de règles à 320 px est déjà présent sur `main`. Les contrôles ont été faits en local avec les configurations de production du front et de Nginx.
+
+- 29 novembre 2026 — **Complément de revue de la PR #318.** Les missions suivent un parcours vertical. Les jalons alternent autour de la ligne sur bureau et se lisent à droite de celle-ci sur mobile. Le carrefour présente deux voies qui rejoignent la finale. Les ressources et les risques sont décrits aux étapes correspondantes. Le multijoueur présente d’abord le PvE coopératif, avec la préparation du salon, les decks et le déroulement d’une mission. Cette partie représente environ 73 à 75 % de la hauteur du contenu éditorial FR aux deux largeurs capturées. Le PvP asynchrone et le prestige suivent. La fiche RPG conserve la progression en escalier et perd son rectangle incliné. Le combo affiche le véritable statut Vulnérable entre les deux cartes.
+- **Captures du complément** — Aperçus FR/EN du salon, du combat coopératif et de sa main, du combat solo et du duel de decks. Ils proviennent de l’interface du jeu sur une base MySQL isolée, avec des personnages fictifs et un cadrage qui exclut le code de salon. Les aperçus et la vignette de finale sont optimisés en WebP. Les trois villages ont des couleurs officielles dans le catalogue du jeu, sans illustrations individuelles identifiées dans le dépôt. [Huit captures pleine page mises à jour](acq-003-1-captures/README.md).
+- **Fichiers du complément** — Vues publiques et composant d’aperçu sous `frontend/src/views/landing/`, textes FR/EN dans `frontend/src/content/themeCopy.js`, captures WebP sous `frontend/src/assets/landing/` et `docs/acq-003-1-captures/`. Le contrôle `frontend/scripts/check-public-http.mjs` vérifie les éléments prérendus du nouveau parcours, du combo et de la coopération.
+
+- **Tests du complément** — Build Vite, lint backend et frontend, 91 tests frontend, 164 tests du moteur de combat et contrôles HTTP sur la configuration Nginx de production avec une API locale. Les douze URL et leurs métadonnées sont identiques à la version précédente. Chromium a vérifié les huit pages à 320, 390, 768 et 1 440 px avec et sans JS. Contrôles du tracé au défilement, du mode mouvement réduit, des liens FR/EN et du focus clavier. États anonyme, invité et connecté testés, avec inscription, essai invité et reprise jusqu’au hub en FR/EN sur MySQL isolé. Les débordements connus des règles à 320 px se reproduisent à l’identique avant et après.
+- **Poids public du complément** — Une visite à cache froid par URL française à 1 440 × 900 sur chaque build Nginx, avant défilement. Corps de réponse encodés en kB décimaux. Cartes 537 → 541, RPG 602 → 604, missions 562 → 543, multijoueur 463 → 525. L’augmentation multijoueur vient des aperçus du jeu. Seule la capture du hero est chargée en priorité. Les autres sont différées et Chromium peut les charger à l’approche de la fenêtre. Mesure synthétique locale et validation visuelle finale en attente.
+
+### Intégration des prototypes Multijoueur et Missions
+
+- 29 novembre 2026 — **En revue sur la PR #318.** Les deux prototypes validés servent de référence de composition. Le rendu public utilise les fiches et jauges de combat, intentions, cartes, objets et blocs de sélection du jeu, alimentés par des données locales. Le parcours illustre une mission B et précise les rangs concernés par les boss. [Captures, inventaire des composants et assets, écarts et validation](acq-003-1-prototypes/README.md).
+- Les pages RPG et Cartes et l’accueil conservent leur composition. Ce lot est soumis à revue graphique et technique.
+
+### Finitions graphiques Multijoueur et Missions
+
+- 29 novembre 2026 — **En revue finale sur la PR #318.** Heroes sans panneau englobant, fiches complètes et mains de cinq cartes, étapes coopératives numérotées, séparateur VS natif et villages mis en valeur. La timeline conserve son tracé doré et se termine par une scène panoramique du boss de rang B. [Captures FR/EN et vérifications](acq-003-1-finitions/README.md).
+
+### Ajustements de composition Multijoueur et Missions
+
+- 29 novembre 2026 — **En revue sur la PR #318.** Les heroes présentent uniquement les fiches natives. Le grand éventail de cinq cartes illustre la section des decks. Sur Missions, la fiche ennemie conduit le combat d’ouverture, le tracé bifurque visiblement au carrefour et le boss conserve l’illustration de sa fiche. [Captures FR/EN et vérifications](acq-003-1-composition/README.md).
+
+### Parcours Missions et hero Multijoueur
+
+- 29 novembre 2026 — **En revue sur la PR #318.** Le parcours de la landing Missions réutilise les étapes numérotées et le rail de l’écran Missions du jeu. Le texte du hero Multijoueur est aligné à gauche et surplombe les trois fiches sur toute la largeur du conteneur. [Captures et vérifications](acq-003-1-parcours/README.md).
+
+### Carrefour Roguelite
+
+- 29 novembre 2026 — **En revue sur la PR #318.** Les étapes classiques de la timeline sont éditoriales. Le carrefour représente les deux sentiers d’une mission B avec leurs nombres de combats et leurs multiplicateurs d’XP de fin tirés de la configuration du jeu. [Captures FR/EN et vérifications](acq-003-1-carrefour/README.md).
+
+### Historique
 - Initialisation : ACQ-001 prête pour audit ; ACQ-002 à ACQ-005 non validées. Aucun changement applicatif effectué.
 - 28 novembre 2026 — **ACQ-001, audit réalisé.** [Rapport et plan priorisé](ACQ-001-AUDIT.md). La landing publique est `/`. En production, le HTML brut ne contient aucun contenu de page et les URL robots/sitemap renvoient le shell SPA. Le rapport recommande le prérendu statique des pages publiques FR/EN.
 - **Tests ACQ-001** — Build Vite réussi, sondages HTTP en production, vérification Chromium sur mobile émulé et desktop, contrôle axe sur la landing FR et parcours invité jusqu’au wizard avec API simulée.

@@ -1,4 +1,11 @@
-export const themeKinds = ['cards', 'rpg', 'roguelite', 'multiplayer'];
+export const themeLabels = {
+  cards: { fr: 'Cartes et decks', en: 'Cards and decks' },
+  rpg: { fr: 'Progression du ninja', en: 'Ninja progression' },
+  roguelite: { fr: 'Missions à embranchements', en: 'Branching missions' },
+  multiplayer: { fr: 'Coopération et duels', en: 'Co-op and duels' },
+};
+
+export const themeKinds = Object.keys(themeLabels);
 
 export const siteOrigin = 'https://kagekuni.com';
 export const shareImage = '/social/kagekuni.webp';

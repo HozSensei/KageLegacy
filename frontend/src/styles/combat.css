@@ -76,7 +76,26 @@
   }
 
   .arena__vs {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
     display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-on-ink);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .arena__vs > span {
+    transform: rotate(-45deg);
   }
 
   .arena__seat {
@@ -198,26 +217,7 @@
     }
 
     .arena__vs {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      z-index: 1;
       display: grid;
-      place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      background: var(--color-ink);
-      font-family: var(--font-display);
-      font-size: 0.8125rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--color-on-ink);
-      transform: translate(-50%, -50%) rotate(45deg);
-    }
-
-    .arena__vs > span {
-      transform: rotate(-45deg);
     }
   }
 

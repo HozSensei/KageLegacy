@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { publicPath, themeKinds } from '../publicPages.js';
+import { publicPath, themeKinds, themeLabels } from '../publicPages.js';
 import { useAuthStore } from '../stores/auth';
 import BrandMark from '../components/ui/BrandMark.vue';
 import AppIcon from '../components/ui/AppIcon.vue';
@@ -10,17 +10,13 @@ import ThemeToggle from '../components/ui/ThemeToggle.vue';
 import LocaleSwitcher from '../components/layout/LocaleSwitcher.vue';
 import SiteFooter from '../components/layout/SiteFooter.vue';
 import SlidePanel from '../components/layout/SlidePanel.vue';
+import LandingActions from '../components/landing/LandingActions.vue';
 import LandingCardCarousel from '../components/landing/LandingCardCarousel.vue';
 import gateImage from '../assets/illustrations/village-gate.webp';
 import forestImage from '../assets/illustrations/forest-path.webp';
-import marketImage from '../assets/illustrations/market-square.webp';
-import officeImage from '../assets/illustrations/hub-office.webp';
-import bridgeImage from '../assets/illustrations/stone-bridge.webp';
-import bossImage from '../assets/illustrations/bg-boss.webp';
-import enemyImage from '../assets/illustrations/bg-ennemi.webp';
-import { themeCopy } from '../content/themeCopy.js';
 
 defineOptions({ name: 'LandingView' });
+defineProps({ theme: { type: Object, default: null } });
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -28,15 +24,7 @@ const router = useRouter();
 const auth = useAuthStore();
 const menuOpen = ref(false);
 const themeKind = computed(() => route.meta.publicPage?.kind);
-const theme = computed(() => themeCopy[themeKind.value]?.[locale.value]);
 const relatedKinds = computed(() => themeKinds.filter(kind => kind !== themeKind.value));
-
-const themeArt = {
-  cards: { hero: marketImage, sections: [marketImage, enemyImage, officeImage] },
-  rpg: { hero: officeImage, sections: [gateImage, officeImage, marketImage] },
-  roguelite: { hero: forestImage, sections: [bridgeImage, marketImage, bossImage] },
-  multiplayer: { hero: bridgeImage, sections: [forestImage, enemyImage, gateImage] },
-};
 
 const features = [
   { key: 'talents', tone: 'leaf' },
@@ -75,9 +63,10 @@ async function playAsGuest() {
     <main>
       <!-- Hero : atmosphère + marque + CTA ; cartes qui débordent sur la section suivante -->
       <section class="landing__hero" data-testid="landing-hero">
-        <div class="landing__hero-backdrop" aria-hidden="true">
+        <slot name="hero-art" />
+        <div v-if="!theme" class="landing__hero-backdrop" aria-hidden="true">
           <div class="landing__hero-media">
-            <img class="landing__hero-image" :src="theme ? themeArt[themeKind].hero : gateImage" alt="" decoding="async" fetchpriority="high" />
+            <img class="landing__hero-image" :src="gateImage" alt="" decoding="async" fetchpriority="high" />
           </div>
           <div class="landing__hero-veil" />
         </div>
@@ -175,55 +164,27 @@ async function playAsGuest() {
 
         <div class="landing__hero-body">
           <div class="landing__hero-copy">
-            <h1 class="t-display landing__title anim-rise">
-              {{ theme?.heading ?? t('landing.title') }}
+            <h1 class="t-display landing__title" :class="{ 'anim-rise': !theme }">
+              <slot name="heading">{{ theme?.heading ?? t('landing.title') }}</slot>
             </h1>
-            <p class="landing__lead anim-rise" style="--delay: 80ms">{{ theme?.intro ?? t('landing.lead') }}</p>
-            <div class="landing__actions anim-rise" style="--delay: 160ms">
-              <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
-                {{ t('landing.resume') }}
-              </router-link>
-              <template v-else-if="auth.checked">
-                <button
-                  type="button"
-                  class="btn-primary btn-lg"
-                  data-testid="landing-guest"
-                  :disabled="auth.loading"
-                  @click="playAsGuest"
-                >
-                  {{ auth.loading ? t('auth.loading') : t('landing.playGuest') }}
-                </button>
-                <router-link to="/register" class="btn-ghost btn-lg landing__cta-ghost">
-                  {{ t('landing.createAccount') }}
-                </router-link>
-              </template>
-              <p v-else class="landing__session-status" role="status" data-testid="landing-session-status">
-                {{ t('landing.checkingSession') }}
-              </p>
+            <p class="landing__lead" :class="{ 'anim-rise': !theme }" style="--delay: 80ms">{{ theme?.intro ?? t('landing.lead') }}</p>
+            <div class="landing__actions" :class="{ 'anim-rise': !theme }" style="--delay: 160ms">
+              <LandingActions :auth="auth" @guest="playAsGuest" />
             </div>
-            <p v-if="auth.checked && !auth.user" class="landing__hint anim-rise" style="--delay: 220ms">{{ t('landing.guestHint') }}</p>
+            <p v-if="auth.checked && !auth.user" class="landing__hint" :class="{ 'anim-rise': !theme }" style="--delay: 220ms">{{ t('landing.guestHint') }}</p>
             <p v-if="auth.error" class="alert alert--error mt-4">{{ auth.error }}</p>
           </div>
 
-          <div v-if="!theme || themeKind === 'cards'" class="landing__hero-cards anim-rise" style="--delay: 200ms">
+          <div v-if="!theme" class="landing__hero-cards anim-rise" style="--delay: 200ms">
             <LandingCardCarousel :pool-size="9" :autoplay-ms="0" />
+          </div>
+          <div v-else class="landing__showcase">
+            <slot name="showcase" />
           </div>
         </div>
       </section>
 
-      <div v-if="theme" class="landing__theme-sections">
-        <section
-          v-for="([heading, text], index) in theme.sections"
-          :key="heading"
-          class="landing__theme-section"
-        >
-          <img :src="themeArt[themeKind].sections[index]" alt="" loading="lazy" decoding="async" />
-          <div>
-            <h2 class="t-heading">{{ heading }}</h2>
-            <p class="landing__section-lead">{{ text }}</p>
-          </div>
-        </section>
-      </div>
+      <slot v-if="theme" />
       <template v-else>
         <!-- Collection : image ~40 % à gauche (déborde sur les atouts) + texte plus bas à droite -->
         <section class="landing__bridge">
@@ -277,18 +238,27 @@ async function playAsGuest() {
             </ol>
           </div>
         </section>
-
       </template>
+      <section v-if="$slots.closing" class="prototype-close prototype-wrap">
+        <div class="prototype-banner">
+          <img class="prototype-banner__art" :src="gateImage" alt="" loading="lazy" decoding="async" />
+          <slot name="closing" />
+          <div class="landing__actions">
+            <LandingActions :auth="auth" :guest-test-id="null" @guest="playAsGuest" />
+          </div>
+        </div>
+      </section>
 
       <nav class="landing__topics" :aria-label="t('footer.discover')">
         <router-link v-if="theme" :to="publicPath('home', locale)">{{ t('nav.home') }}</router-link>
         <router-link v-for="kind in relatedKinds" :key="kind" :to="publicPath(kind, locale)">
-          {{ themeCopy[kind][locale].label }}
+          {{ themeLabels[kind][locale] }}
         </router-link>
+        <LocaleSwitcher v-if="theme" class="landing__topic-language" />
       </nav>
 
       <!-- CTA final -->
-      <section class="landing__close">
+      <section v-if="!$slots.closing" class="landing__close">
         <div class="landing__close-inner">
           <h2 class="t-display landing__close-title">{{ t('landing.closeTitle') }}</h2>
           <p class="landing__close-lead">{{ t(auth.checked && !auth.user ? 'landing.closeLead' : 'landing.resumeLead') }}</p>
@@ -647,18 +617,18 @@ async function playAsGuest() {
   margin-top: 1.5rem;
 }
 
-.landing__session-status {
+:deep(.landing__session-status) {
   display: grid;
   min-height: 3rem;
   align-items: center;
 }
 
-.landing__cta-ghost {
+:deep(.landing__cta-ghost) {
   color: var(--color-on-fill);
   border-color: color-mix(in srgb, var(--color-on-fill) 35%, transparent);
 }
 
-.landing__cta-ghost:hover {
+:deep(.landing__cta-ghost):hover {
   background: color-mix(in srgb, var(--color-on-fill) 12%, transparent);
 }
 
@@ -920,8 +890,8 @@ async function playAsGuest() {
     align-items: stretch;
   }
 
-  .landing__actions .btn-lg,
-  .landing__actions .landing__cta-ghost {
+  .landing__actions :deep(.btn-lg),
+  .landing__actions :deep(.landing__cta-ghost) {
     width: 100%;
     max-width: 100%;
     justify-content: center;
@@ -1047,51 +1017,112 @@ async function playAsGuest() {
   }
 }
 
-.landing[data-theme-kind] .landing__title {
-  max-width: 19ch;
-  font-size: clamp(2.4rem, 6vw, 5.5rem);
+.landing[data-theme-kind] {
+  --landing-card-overhang: 0rem;
+  --theme-accent: #efbf71;
+  --theme-surface: #241f1d;
 }
 
-.landing[data-theme-kind]:not([data-theme-kind='cards']) .landing__hero-body {
-  display: block;
-  max-width: 76rem;
-  padding-inline: var(--space-gutter);
+.landing[data-theme-kind='rpg'] {
+  --theme-accent: #abd0a3;
+  --theme-surface: #1d2826;
 }
 
-.landing[data-theme-kind]:not([data-theme-kind='cards']) .landing__hero-copy {
-  width: min(48rem, 100%);
-  padding-inline: 0;
+.landing[data-theme-kind='roguelite'] {
+  --theme-accent: #f0cd8d;
+  --theme-surface: #29251c;
+}
+
+.landing[data-theme-kind='multiplayer'] {
+  --theme-accent: #edab9b;
+  --theme-surface: #2a2027;
+}
+
+.landing[data-theme-kind] .landing__hero {
+  min-height: 0;
+  margin-bottom: 0;
+  background:
+    radial-gradient(ellipse at 82% 25%, color-mix(in srgb, var(--theme-accent) 13%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--theme-surface) 22%, var(--color-bg)), var(--color-bg));
+  color: var(--color-ink);
+}
+
+.landing[data-theme-kind] .landing__bar {
+  --color-on-fill: var(--color-ink);
+  padding-bottom: 0.75rem;
+}
+
+.landing[data-theme-kind] .landing__brand {
+  color: var(--color-gold);
+}
+
+.landing__topic-language {
+  display: none;
 }
 
 @media (max-width: 767px) {
-  .landing[data-theme-kind]:not([data-theme-kind='cards']) .landing__hero {
-    min-height: 0;
-    margin-bottom: 0;
+  .landing__topic-language {
+    display: inline-flex;
   }
 }
 
-.landing__theme-sections {
-  display: grid;
-  gap: clamp(1.5rem, 5vw, 4rem);
-  width: min(72rem, 100%);
-  margin-inline: auto;
-  padding: clamp(2rem, 6vw, 5rem) var(--space-gutter);
-}
-
-.landing__theme-section {
-  display: grid;
+.landing[data-theme-kind] .landing__hero-body {
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(1rem, 4vw, 3rem);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  max-width: 76rem;
+  padding: clamp(1.5rem, 4.5vw, 4rem) var(--space-gutter) clamp(1.2rem, 3vw, 2.75rem);
+  overflow: visible;
 }
 
-.landing__theme-section img {
+.landing[data-theme-kind] .landing__hero-copy {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  padding: 0;
+  min-width: 0;
 }
 
-.landing__theme-section p {
-  margin-block: 0.75rem 0;
+.landing[data-theme-kind] .landing__title {
+  max-width: 15ch;
+  font-size: clamp(2.45rem, 5vw, 4.55rem);
+  color: inherit;
+  overflow-wrap: break-word;
+}
+
+.landing[data-theme-kind] .landing__lead,
+.landing[data-theme-kind] .landing__hint {
+  color: var(--color-ink-muted);
+}
+
+.landing[data-theme-kind] :deep(.landing__cta-ghost) {
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+
+.landing[data-theme-kind] :deep(.landing__cta-ghost):hover {
+  border-color: currentColor;
+  background: var(--color-bg-soft);
+}
+
+.landing__showcase {
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .landing[data-theme-kind] .landing__hero-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .landing[data-theme-kind='rpg'] .landing__hero-body {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  }
+
+  .landing[data-theme-kind='multiplayer'] .landing__hero-body {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+
+  .landing[data-theme-kind='multiplayer'] .landing__showcase {
+    grid-area: 1 / 1;
+  }
 }
 
 .landing__topics {
@@ -1106,17 +1137,5 @@ async function playAsGuest() {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-@media (min-width: 48rem) {
-  .landing__theme-section {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .landing[data-theme-kind='rpg'] .landing__theme-section:nth-child(odd) img,
-  .landing[data-theme-kind='roguelite'] .landing__theme-section:nth-child(even) img,
-  .landing[data-theme-kind='multiplayer'] .landing__theme-section:first-child img {
-    order: 1;
-  }
 }
 </style>
