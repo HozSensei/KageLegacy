@@ -114,7 +114,7 @@ La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, C
 
 - **ACQ-005.1 — Audit et architecture.** VALIDÉ par le propriétaire. [Audit et proposition](ACQ-005.1-AUDIT.md), PR #319 fusionnée.
 - **ACQ-005.2 — Collecte et instrumentation.** TERMINÉ — PR #320 fusionnée ; activation non autorisée. [Schéma, migration, consentement, tests et limites](ACQ-005.2-COLLECTE.md). Collecte désactivée par défaut.
-- **ACQ-005.3 — Tableau de bord administrateur.** VALIDÉ — prochaine intervention. Voir spécification ci-dessous.
+- **ACQ-005.3 — Tableau de bord administrateur.** VALIDÉ — réalisation partielle en revue. [Avancement et blocages](ACQ-005.3-TABLEAU-DE-BORD.md).
 - **ACQ-005.4 — Validation globale avant activation en production.** À traiter séparément. Vérifier la confidentialité, les modalités de conservation, les parcours de bout en bout et les conditions d’activation. Accord explicite requis.
 
 ### ACQ-005.3 — Spécification validée : tableau de bord d’acquisition
@@ -145,6 +145,11 @@ La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, C
 Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobile et desktop, routes existantes. Ne pas changer le gameplay ni activer la monétisation. Éviter les dépendances et refactorings disproportionnés. Implémentations sur branche dédiée avec PR et tests ; ne pas fusionner ni déployer sans accord.
 
 ## Suivi
+
+### ACQ-005.3 — Tableau de bord administrateur
+
+- 29 novembre 2026 — **Réalisation partielle en revue sur `codex/acq-005-3`.** Onglet FR/EN, API admin, cohortes scellées d’activation et de rétention des inscrits directs, conversion des invités et santé du processus. Migration rejouée sur MySQL 8.4 isolé. Tests d’accès, de scellement concurrent et de confidentialité, suite ACQ-005.2 (dont 100/10 après 90 expirations), lint, build, 91 tests frontend et contrôles Chromium. [Fichiers, formules, tests et limites](ACQ-005.3-TABLEAU-DE-BORD.md) · [Captures](acq-005-3-captures/README.md)
+- Les cascades d’expiration empêchent de publier des dénominateurs fiables pour les vues, parcours, sources, campagnes, pages, CTA et l’activation invitée. Une évolution de l’instrumentation reste à valider. Le comportement de suppression automatique en cas de panne analytics reste bloquant avant ACQ-005.4.
 
 ### ACQ-005.1 — Audit et proposition soumis à validation
 

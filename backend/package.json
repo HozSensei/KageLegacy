@@ -63,7 +63,9 @@
     "e2e:ensure-player": "node scripts/e2eEnsurePlayerCharacter.js",
     "guest:purge": "node scripts/purgeExpiredGuests.js",
     "audit:imports": "node scripts/auditCrossImports.js",
-    "audit:i18n": "node scripts/auditCatalogI18n.js"
+    "audit:i18n": "node scripts/auditCatalogI18n.js",
+    "db:migrate-acquisition-dashboard": "node scripts/migrateAcquisitionDashboard.js",
+    "test:acquisition-dashboard": "node scripts/testAcquisitionDashboard.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

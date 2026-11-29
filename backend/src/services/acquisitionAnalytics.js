@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomBytes } from 'node:crypto';
 import mysql from 'mysql2/promise';
+import { sealAcquisitionDashboard } from './acquisitionDashboard.js';
 import { databaseOptions } from '../config/database.js';
 
 export const analyticsPool = mysql.createPool({
@@ -322,6 +323,16 @@ export async function preserveExpiredGuest(db, userId, cursor) {
 }
 
 export async function purgeAnalytics() {
+  try {
+    await transaction(async db => {
+      await lockGuestCohorts(db);
+      await sealAcquisitionDashboard(db);
+    });
+  } catch {
+    // A dashboard failure must not prevent the expiry of identifiable data.
+    counters.purgeErrors++;
+    reportHealth();
+  }
   await transaction(async db => {
     const cursor = await lockGuestCohorts(db);
     await db.execute(

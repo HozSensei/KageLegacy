@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { getConnection, query } from '../config/database.js';
+import { analyticsEnabled, analyticsHealth, analyticsPool } from '../services/acquisitionAnalytics.js';
+import { readAcquisitionDashboard } from '../services/acquisitionDashboard.js';
 import { requireAdmin } from '../middleware/admin.js';
 import { ASPIRANT_RANK, DEFAULT_AVATAR_ID } from '../services/characterAppearance.js';
 import { resetCharacterToFreshState } from '../services/characterFreshResetService.js';
@@ -82,6 +84,24 @@ const resetSchema = z
   );
 
 router.use(requireAdmin);
+
+const acquisitionQuery = z.object({ days: z.enum(['7', '30', '90']).default('30') }).strict();
+
+router.get('/acquisition', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const params = acquisitionQuery.safeParse(req.query);
+  if (!params.success) return res.sendStatus(400);
+
+  const health = analyticsHealth();
+  const state = analyticsEnabled() ? 'enabled' : 'disabled';
+  try {
+    const cohorts = await readAcquisitionDashboard(analyticsPool, Number(params.data.days));
+    return res.json({ ...cohorts, state, health });
+  } catch (error) {
+    if (error.code === 'ER_NO_SUCH_TABLE') return res.json({ state, health, schemaMissing: true });
+    return res.status(503).json({ state: 'unavailable', health });
+  }
+});
 
 router.get('/players', async (req, res, next) => {
   try {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import AdminBalanceSim from '../components/admin/AdminBalanceSim.vue';
@@ -12,13 +12,13 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const API_BASE = import.meta.env.VITE_API_URL || '';
-const initialTab =
-  route.query.tab === 'reports'
-    ? 'reports'
-    : route.query.tab === 'balance'
-      ? 'balance'
-      : 'players';
-const activeTab = ref(initialTab);
+const AdminAcquisition = defineAsyncComponent(() => import('../components/admin/AdminAcquisition.vue'));
+const adminTab = tab => ['reports', 'balance', 'acquisition'].includes(tab) ? tab : 'players';
+const activeTab = ref(adminTab(route.query.tab));
+const balanceMounted = ref(activeTab.value !== 'acquisition');
+watch(activeTab, tab => {
+  if (tab !== 'acquisition') balanceMounted.value = true;
+});
 const players = ref([]);
 const selectedId = ref('');
 const search = ref('');
@@ -70,12 +70,12 @@ const selectedPlayer = computed(
 function setTab(tab) {
   activeTab.value = tab;
   const query = { ...route.query };
-  if (tab === 'reports' || tab === 'balance') query.tab = tab;
+  if (tab !== 'players') query.tab = tab;
   else delete query.tab;
   router.replace({ query });
   if (tab !== 'balance') clearBalanceResults();
   if (tab === 'reports') void loadReports();
-  else void loadPlayers();
+  else if (activeTab.value !== 'acquisition') void loadPlayers();
 }
 
 function onBalanceNotice(message) {
@@ -128,22 +128,23 @@ function ensureDraft(report) {
 
 onMounted(() => {
   if (activeTab.value === 'reports') loadReports();
-  else loadPlayers();
+  else if (activeTab.value !== 'acquisition') loadPlayers();
 });
 watch(search, () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(loadPlayers, 250);
+  searchTimer = setTimeout(() => {
+    if (activeTab.value !== 'acquisition') void loadPlayers();
+  }, 250);
 });
 watch(
   () => route.query.tab,
   tab => {
-    const next =
-      tab === 'reports' ? 'reports' : tab === 'balance' ? 'balance' : 'players';
+    const next = adminTab(tab);
     if (next !== activeTab.value) {
       activeTab.value = next;
       if (next !== 'balance') clearBalanceResults();
       if (next === 'reports') void loadReports();
-      else void loadPlayers();
+      else if (activeTab.value !== 'acquisition') void loadPlayers();
     }
   }
 );
@@ -400,9 +401,30 @@ async function rewardReport(report) {
       >
         {{ t('admin.tabs.reports') }}
       </button>
+      <button
+        id="admin-acquisition-tab"
+        type="button"
+        role="tab"
+        class="tab"
+        :aria-selected="activeTab === 'acquisition'"
+        aria-controls="admin-acquisition-panel"
+        @click="setTab('acquisition')"
+      >
+        {{ t('admin.acquisition.title') }}
+      </button>
     </div>
 
-    <section v-show="activeTab === 'balance'" class="panel mt-6">
+    <section
+      v-if="activeTab === 'acquisition'"
+      id="admin-acquisition-panel"
+      class="mt-6"
+      role="tabpanel"
+      aria-labelledby="admin-acquisition-tab"
+    >
+      <AdminAcquisition />
+    </section>
+
+    <section v-if="balanceMounted" v-show="activeTab === 'balance'" class="panel mt-6">
       <AdminBalanceSim
         :players="players"
         :players-loading="loading"
