@@ -72,9 +72,9 @@ The service uses notably:
 
 These are required for operation or convenience. No third-party ad network is integrated in the client as of this page’s writing.
 
-When audience measurement is available, you can accept or decline it. After acceptance, a Kagekuni cookie enables measurement in that browser for up to 30 days. The cookie can remain for up to 60 days so you can withdraw the associated measurement data. We measure visits, language and limited referral data, recognised campaigns, clicks, and completed game milestones. We use these data to improve onboarding and the game experience. This collection uses no external audience measurement provider.
+When audience measurement is available, you can accept or decline it. After acceptance, a Kagekuni cookie enables measurement in that browser for up to 30 days. The cookie can remain for up to 60 days so you can withdraw the associated measurement data. We measure visits, language and limited referral data, recognised campaigns, clicks, and game milestones. These include character creation, the start and outcome of the first mission, and recorded days of activity. We use these data to improve onboarding and the game experience. This collection uses no external audience measurement provider.
 
-Data linked to your browser or account are kept for up to 30 days. Overall guest conversion statistics, aggregated without identifiers and protected against revealing small groups, are kept for up to 180 days.
+Measurement data linked to your browser or account are kept for up to 30 days during normal operation. Overall statistics on visits and journeys, guest conversion, and activation and later activity for people who sign up directly are kept for up to 180 days. These aggregate statistics contain no identifiers, and thresholds limit the display of small groups.
 
 Use **Privacy preferences** in the footer or account settings to withdraw consent. Withdrawal linked to an account applies to its associated browsers and deletes measurement data that can still identify you. When offline, this browser stops sending data as soon as you withdraw. The server must confirm the withdrawal before applying it to other browsers and deleting the data. The local preference allows this browser to retry when you reconnect. Declining or withdrawing does not restrict access to the game.
 

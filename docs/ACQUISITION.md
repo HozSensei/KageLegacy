@@ -115,7 +115,7 @@ La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, C
 - **ACQ-005.1 — Audit et architecture.** VALIDÉ par le propriétaire. [Audit et proposition](ACQ-005.1-AUDIT.md), PR #319 fusionnée.
 - **ACQ-005.2 — Collecte et instrumentation.** TERMINÉ — PR #320 fusionnée ; activation non autorisée. [Schéma, migration, consentement, tests et limites](ACQ-005.2-COLLECTE.md). Collecte désactivée par défaut.
 - **ACQ-005.3 — Tableau de bord administrateur.** TERMINÉ — interface validée par le propriétaire, PR #322 fusionnée. [Rapport et limites](ACQ-005.3-TABLEAU-DE-BORD.md).
-- **ACQ-005.4 — Validation globale avant activation en production.** VALIDÉ — intervention en revue, décision NO-GO. [Rapport, preuves et guide NAS](ACQ-005.4-VALIDATION.md). Activation non autorisée.
+- **ACQ-005.4 — Validation globale avant activation en production.** VALIDÉ — intervention en revue sur la PR #323, décision NO-GO. [Rapport, preuves et guide NAS](ACQ-005.4-VALIDATION.md). Activation non autorisée.
 
 ### ACQ-005.3 — Spécification validée : tableau de bord d’acquisition
 
@@ -261,4 +261,4 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 
 ### ACQ-005.4 — Validation avant activation
 
-- 29 novembre 2026 — Validation sur MySQL isolé, migrations rejouées, contrôle d’intégrité, sauvegarde et restauration fictives, tests d’acquisition et contrôle SEO. Corrections du scellement après perte tardive, du retour d’échec de la purge et du journal d’accès Nginx. Le [rapport et guide NAS](ACQ-005.4-VALIDATION.md) détaillent les tests, les fichiers concernés et les vérifications restantes. Décision NO-GO.
+- 29 novembre 2026 — Validation sur MySQL isolé, migrations rejouées, contrôle d’intégrité, sauvegarde et restauration fictives, tests d’acquisition et contrôle SEO. L’image complète a démarré en CI avant et après rejeu des migrations, collecte désactivée. Corrections du scellement après perte tardive, du retour d’échec de la purge, du journal d’accès Nginx et des mentions FR/EN. Le défaut d’invalidation durable lorsque le marqueur de perte est indisponible a été reproduit. Le [rapport et guide NAS](ACQ-005.4-VALIDATION.md) détaillent les tests, les fichiers concernés et les vérifications restantes. Décision NO-GO.
