@@ -96,12 +96,13 @@ async function linkOAuthAccount(userId, providerUserId, email) {
 
 async function convertGuestWithGoogle(userId, { email, providerUserId }) {
   try {
-    await query(
+    const result = await query(
       `UPDATE users
        SET email = ?, is_guest = FALSE, guest_expires_at = NULL
        WHERE id = ? AND is_guest = TRUE`,
       [email, userId],
     );
+    if (!result.affectedRows) throw httpError(409, 'Ce compte n’est plus un essai invité.');
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
       throw httpError(409, 'Cette adresse e-mail est déjà utilisée.');
@@ -197,7 +198,7 @@ export async function verifyGoogleIdToken(idToken) {
  */
 export async function authenticateWithGoogle(
   { idToken, language = 'fr' },
-  { currentUser = null, onOutcome = () => {} } = {},
+  { currentUser = null } = {},
 ) {
   const google = await verifyGoogleIdToken(idToken);
 
@@ -205,8 +206,7 @@ export async function authenticateWithGoogle(
   if (linkedUserId) {
     const linked = await findUserById(linkedUserId);
     if (!linked) throw httpError(500, 'Compte Google orphelin.');
-    onOutcome('session_resumed');
-    return linked;
+    return { user: linked, action: 'login' };
   }
 
   const byEmail = await findUserByEmail(google.email);
@@ -215,14 +215,11 @@ export async function authenticateWithGoogle(
       throw httpError(409, 'Compte invité en conflit — reconnectez-vous.');
     }
     await linkOAuthAccount(byEmail.id, google.providerUserId, google.email);
-    onOutcome('session_resumed');
-    return findUserById(byEmail.id);
+    return { user: await findUserById(byEmail.id), action: 'login' };
   }
 
   if (currentUser?.is_guest) {
-    const user = await convertGuestWithGoogle(currentUser.id, google);
-    onOutcome('guest_converted');
-    return user;
+    return { user: await convertGuestWithGoogle(currentUser.id, google), action: 'converted' };
   }
 
   const user = await registerGoogleUser({
@@ -230,6 +227,5 @@ export async function authenticateWithGoogle(
     providerUserId: google.providerUserId,
     language,
   });
-  onOutcome('permanent_created');
-  return user;
+  return { user, action: 'registered' };
 }

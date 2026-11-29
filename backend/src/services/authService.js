@@ -217,12 +217,17 @@ export async function convertGuestToAccount(userId, { password, email }) {
 
   const passwordHash = hashPassword(password);
   try {
-    await query(
+    const result = await query(
       `UPDATE users
        SET password_hash = ?, email = ?, is_guest = FALSE, guest_expires_at = NULL
-       WHERE id = ?`,
+       WHERE id = ? AND is_guest = TRUE`,
       [passwordHash, normalizedEmail, userId],
     );
+    if (!result.affectedRows) {
+      const err = new Error("Ce compte n'est pas un essai invité.");
+      err.statusCode = 400;
+      throw err;
+    }
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') throw duplicateEmailError();
     throw error;

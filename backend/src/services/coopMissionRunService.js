@@ -1,4 +1,3 @@
-import { recordMilestone } from './acquisitionAnalytics.js';
 /**
  * Parcours de mission coopérative (2 joueurs) — boutique commune, inventaires perso,
  * avance host-only avec ready invité sur nœuds non-combat.
@@ -516,7 +515,6 @@ async function completeRunVictory(row) {
     } catch {
       /* optional */
     }
-    recordMilestone(userId, 'first_mission_finished', { runId: row.id, outcome: 'victory' });
     try {
       const { recordActivityEvent } = await import('./communityActivityService.js');
       await recordActivityEvent(userId, 'coop_victory', {
@@ -583,15 +581,6 @@ async function withAllyPublicProfile(serialized) {
   }
 }
 
-function observeCoopAnalytics(row, userId) {
-  const runId = row.id;
-  const observedAt = row.created_at;
-  recordMilestone(userId, 'first_mission_started', { runId, mode: 'coop', observedAt });
-  if (row.state === 'victory' || row.state === 'defeat') {
-    recordMilestone(userId, 'first_mission_finished', { runId, outcome: row.state, observedAt });
-  }
-}
-
 export async function getActiveCoopRun(userId) {
   const rows = await query(
     `SELECT * FROM coop_mission_runs
@@ -600,13 +589,11 @@ export async function getActiveCoopRun(userId) {
     [userId, userId],
   );
   if (!rows[0]) return null;
-  observeCoopAnalytics(rows[0], userId);
   return withAllyPublicProfile(serializeRun(rows[0], userId));
 }
 
 export async function getCoopRun(userId, runId) {
   const row = await loadRunForUser(runId, userId);
-  observeCoopAnalytics(row, userId);
   let mission = null;
   try {
     mission = await getMission(row.mission_id);
@@ -752,7 +739,6 @@ export async function startCoopMissionFromRoom(userId, roomId) {
   );
 
   await markRoomClosed(roomId);
-  recordMilestone(userId, 'first_mission_started', { runId: id, mode: 'coop' });
   return getCoopRun(userId, id);
 }
 
@@ -1113,7 +1099,6 @@ async function onCoopCombatFinished(row, combat, sessionRow) {
   }
   const persisted = await persistRun(row);
   for (const userId of [row.host_id, row.guest_id]) {
-    recordMilestone(userId, 'first_mission_finished', { runId: row.id, outcome: 'defeat' });
     try {
       const { recordActivityEvent } = await import('./communityActivityService.js');
       await recordActivityEvent(userId, 'coop_defeat', {

@@ -1,3 +1,4 @@
+import { trackCharacterCreated } from '../utils/ga4.js';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { parseApiResponse, readApiError } from '../utils/http.js';
@@ -90,6 +91,7 @@ export const usePlayerStore = defineStore('player', () => {
       stats.value = body.character.stats ?? null;
       characterState.value = 'ready';
       checked.value = true;
+      if (res.status === 201) trackCharacterCreated();
       return character.value;
     } catch (e) {
       error.value = e.message;

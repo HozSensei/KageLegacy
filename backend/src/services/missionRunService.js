@@ -1,4 +1,3 @@
-import { recordMilestone } from './acquisitionAnalytics.js';
 /**
  * Mission runs — parcours branché (bourse + inventaire + shop).
  *
@@ -638,7 +637,6 @@ export async function startRun(userId, missionId, deckId = null, opts = {}) {
     ],
   );
 
-  recordMilestone(userId, 'first_mission_started', { runId: id, mode: 'solo' });
   const row = await loadRunRow(id, userId);
   return serializeRun(row, { mission: pickMissionPublic(mission) });
 }
@@ -985,8 +983,6 @@ async function completeRunVictory(row) {
   }
   await persistRun(row);
 
-  recordMilestone(row.user_id, 'first_mission_finished', { runId: row.id, outcome: 'victory' });
-
   try {
     const { onBattlePassAction, isMissionRankBOrHigher } =
       await import('./battlePassQuestService.js');
@@ -1093,7 +1089,6 @@ export async function onRunCombatFinished(session) {
       row.nodes_json = nodes;
     }
     await persistRun(row);
-    recordMilestone(row.user_id, 'first_mission_finished', { runId: row.id, outcome: 'defeat' });
     try {
       const { recordActivityEvent } = await import('./communityActivityService.js');
       await recordActivityEvent(row.user_id, 'mission_defeat', {

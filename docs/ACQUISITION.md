@@ -112,7 +112,7 @@ La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, C
 
 ### ACQ-006 — Remplacement des analytics internes par Google Analytics 4
 
-Statut : VALIDÉ — priorité immédiate, seule demande d’implémentation active. Décision du propriétaire du 29 novembre 2026 : réduire la maintenance et la charge du NAS, utiliser GA4 directement depuis le navigateur et abandonner le système de collecte/agrégation/dashboard interne ACQ-005. Ne pas poursuivre ni fusionner la PR #323 ; partir de main à jour sur une nouvelle branche dédiée. Les rapports ACQ-005 restent historiques, pas des demandes actives. Pas de nouveau tableau de bord maison.
+Statut : EN REVUE — implémentation dans la [PR #324](https://github.com/HozSensei/KageLegacy/pull/324), activation en attente d’accord. Décision du propriétaire du 29 novembre 2026 : réduire la maintenance et la charge du NAS, utiliser GA4 directement depuis le navigateur et abandonner le système de collecte/agrégation/dashboard interne ACQ-005. Ne pas poursuivre ni fusionner la PR #323 ; partir de main à jour sur une nouvelle branche dédiée. Les rapports ACQ-005 restent historiques, pas des demandes actives. Pas de nouveau tableau de bord maison.
 
 **Nettoyage**
 - Inventorier précisément tous les changements analytics ACQ-005.2/.3 fusionnés (PR #320/#322), et dépendances. Retirer collecteur Express, API publiques/admin analytics, workers, purge/scellement/coverage, pools, hooks, migrations/scripts/tests devenus obsolètes, variables Compose/env, onglet et composants Acquisition, traductions inutilisées. Restaurer le comportement métier d’authentification, création, solo/coop, suppression et expiration des invités sans dépendance analytics. Ne pas faire de revert aveugle : préserver les changements indépendants, SEO, prérendu, landing pages, admin métier, correctif Docker PR #321 et CI de build Docker. Examiner les améliorations indépendantes pertinentes de #323 (minimisation des logs, par exemple), sans merger cette PR.
@@ -190,6 +190,13 @@ Les spécifications et décisions suivantes sont conservées uniquement pour tra
 Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobile et desktop, routes existantes. Ne pas changer le gameplay ni activer la monétisation. Éviter les dépendances et refactorings disproportionnés. Implémentations sur branche dédiée avec PR et tests ; ne pas fusionner ni déployer sans accord.
 
 ## Suivi
+
+### ACQ-006 — Remplacement des analytics internes
+
+- 29 novembre 2026 — Implémentation sur `codex/acq-006-ga4` depuis `main`. Clôture de la PR #323 sans fusion. Retrait de la collecte, des agrégats et du tableau de bord internes. Balise GA4 dans Vue, consentement FR/EN versionné, retrait synchronisé, URLs normalisées et événements de parcours. GA4 reste désactivé en l’absence d’un ID runtime valide. [Fichiers, guide de configuration et procédure historique](ACQ-006-GA4.md).
+- **Validation** — Lint, build/prérendu, douze URL SEO, 91 tests frontend, suites métier ciblées et Chromium avec tag simulé. Démarrage avec le scheduler sur MySQL isolé sans tables analytics. L’échec d’une fixture salons coop est également présent sur `main`. La construction Docker intégrale est confiée à la CI après un blocage local.
+- 29 novembre 2026 — Propriété GA4 créée par le propriétaire. L’identifiant `G-RMWRDMJE6F` est prévu pour `GA_MEASUREMENT_ID` dans Docker Compose après accord. Le conteneur régénère la configuration JSON à chaque démarrage, sans reconstruction de l’image. [Configuration Docker Compose](ACQ-006-GA4.md#réglages-et-activation).
+- **Mise en service en attente** — Statut des anciennes tables et données à confirmer par le propriétaire. Aucun accès à la base de production. La validation du flux réel et des mentions FR/EN ainsi que l’accord du propriétaire restent nécessaires avant activation.
 
 ### ACQ-005.3 — Tableau de bord administrateur
 

@@ -1,3 +1,4 @@
+import { observeMission } from '../utils/ga4.js';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { parseApiResponse, readApiError } from '../utils/http.js';
@@ -24,6 +25,7 @@ export const useMissionsStore = defineStore('missions', () => {
       if (!ok) throw new Error(await readApiError(res, body));
       missions.value = body.missions || [];
       enemies.value = body.enemies || [];
+      observeMission(body.activeRun, 'solo');
       activeRun.value = body.activeRun || null;
       activeCombat.value = body.activeCombat || null;
       return missions.value;
@@ -50,6 +52,7 @@ export const useMissionsStore = defineStore('missions', () => {
       });
       const { ok, body } = await parseApiResponse(res);
       if (!ok) throw new Error(await readApiError(res, body));
+      observeMission(body.run, 'solo', res.status === 201);
       currentRun.value = body.run;
       activeRun.value = body.run;
       currentEvent.value = null;
@@ -78,6 +81,7 @@ export const useMissionsStore = defineStore('missions', () => {
       });
       const { ok, body } = await parseApiResponse(res);
       if (!ok) throw new Error(await readApiError(res, body));
+      observeMission(body.run, 'solo');
       currentRun.value = body.run;
       currentEvent.value = body.run?.currentEvent || null;
       if (body.run?.state === 'in_progress') activeRun.value = body.run;
@@ -100,6 +104,7 @@ export const useMissionsStore = defineStore('missions', () => {
       });
       const { ok, body } = await parseApiResponse(res);
       if (!ok) throw new Error(await readApiError(res, body));
+      observeMission(body.run, 'solo');
       currentRun.value = body.run;
       currentEvent.value = body.event || body.run?.currentEvent || null;
       return body;
@@ -123,6 +128,7 @@ export const useMissionsStore = defineStore('missions', () => {
       });
       const { ok, body } = await parseApiResponse(res);
       if (!ok) throw new Error(await readApiError(res, body));
+      observeMission(body.run, 'solo');
       currentRun.value = body.run;
       currentEvent.value = null;
       return body.run;
@@ -144,6 +150,7 @@ export const useMissionsStore = defineStore('missions', () => {
       });
       const { ok, body } = await parseApiResponse(res);
       if (!ok) throw new Error(await readApiError(res, body));
+      observeMission(body.run, 'solo');
       currentRun.value = body.run;
       activeRun.value = null;
       currentEvent.value = null;
@@ -252,6 +259,7 @@ export const useMissionsStore = defineStore('missions', () => {
 
   function applyRunUpdate(run) {
     if (!run) return;
+    observeMission(run, 'solo');
     currentRun.value = run;
     currentEvent.value = run.currentEvent || null;
     if (run.state === 'in_progress') activeRun.value = run;
