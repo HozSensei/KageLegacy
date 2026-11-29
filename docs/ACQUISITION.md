@@ -122,6 +122,13 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 
 ## Suivi
 
+### ACQ-005.1 — Audit et proposition soumis à validation
+
+- 29 novembre 2026 — Audit du code sur `main` et proposition documentés dans [ACQ-005.1-AUDIT.md](ACQ-005.1-AUDIT.md). Les statistiques admin et les événements métier existants ne couvrent pas le funnel d’acquisition. L’audit propose une mesure interne agrégée, avec consentement préalable, attribution minimisée, événements métier dédupliqués, conservation bornée et tableau de bord admin.
+- **Fichiers** — `docs/ACQ-005.1-AUDIT.md` et `docs/ACQUISITION.md`.
+- **Vérifications** — Lecture du parcours dans le code, du schéma MySQL, du panneau admin et de la configuration de publication. Les 19 liens vers le code ont été vérifiés sur la branche de travail. Les tests fonctionnels et la configuration de production restent à vérifier avant mise en œuvre.
+- **Décision attendue** — Validation de l’approche, du consentement, des fenêtres de mesure et de la conservation avant toute nouvelle collecte. Aucune instrumentation activée.
+
 ### Intervention sur la PR #318
 
 - 29 novembre 2026 — **ACQ-003.1 implémentée sur `codex/acq-003-1`.** Quatre compositions bilingues réutilisent le header, le footer et les CTA. Cartes : éventail, sélection à défilement horizontal et enchaînement Lance de foudre → Frappe opportuniste. RPG : composant de fiche existant alimenté par Akiha, personnage fictif, suivi d’une progression des rangs, de talents du catalogue et des villages. Roguelite : carte schématique avec bifurcation, ressources et boss. Multijoueur : duel contre un deck figé, exemple de salon coopératif et prestige des villages. Les nouveaux visuels utilisent les illustrations et portraits du jeu. [Captures pleine page des quatre thèmes en FR](acq-003-1-captures/README.md).
