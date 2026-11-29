@@ -114,7 +114,7 @@ La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, C
 
 - **ACQ-005.1 — Audit et architecture.** VALIDÉ par le propriétaire. [Audit et proposition](ACQ-005.1-AUDIT.md), PR #319 fusionnée.
 - **ACQ-005.2 — Collecte et instrumentation.** TERMINÉ — PR #320 fusionnée ; activation non autorisée. [Schéma, migration, consentement, tests et limites](ACQ-005.2-COLLECTE.md). Collecte désactivée par défaut.
-- **ACQ-005.3 — Tableau de bord administrateur.** VALIDÉ — prochaine intervention. Voir spécification ci-dessous.
+- **ACQ-005.3 — Tableau de bord administrateur.** VALIDÉ — instrumentation et tableau de bord complétés pour revue dans la PR #322. [Avancement et blocages](ACQ-005.3-TABLEAU-DE-BORD.md).
 - **ACQ-005.4 — Validation globale avant activation en production.** À traiter séparément. Vérifier la confidentialité, les modalités de conservation, les parcours de bout en bout et les conditions d’activation. Accord explicite requis.
 
 ### ACQ-005.3 — Spécification validée : tableau de bord d’acquisition
@@ -145,6 +145,15 @@ La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, C
 Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobile et desktop, routes existantes. Ne pas changer le gameplay ni activer la monétisation. Éviter les dépendances et refactorings disproportionnés. Implémentations sur branche dédiée avec PR et tests ; ne pas fusionner ni déployer sans accord.
 
 ## Suivi
+
+### ACQ-005.3 — Tableau de bord administrateur
+
+- 29 novembre 2026 — Refonte UX/UI sur la PR #322. Synthèse des sept indicateurs, champs du jeu, graphique temporel accessible, tunnel et sources, tableaux pleine largeur et fiches sur mobile. Lint, tests frontend, test API MySQL et contrôles Chromium. [Captures FR/EN](acq-005-3-captures/README.md#refonte-uxui)
+
+- 29 novembre 2026 — Autorisation complémentaire appliquée sur la PR #322, avec intégration de `main` et de la PR #321. Les KPI, séries, filtres, sources, pages, campagnes, CTA et cohortes d’activation invitées et permanentes s’appuient sur les contributions bornées du nouveau cycle de vie. Le tableau de bord affiche la couverture de collecte et le repli d’effacement signale les pertes. [Rapport, fichiers, limites et vérifications](ACQ-005.3-TABLEAU-DE-BORD.md) · [Captures](acq-005-3-captures/README.md)
+
+- 29 novembre 2026 — **Réalisation partielle en revue dans la [PR #322](https://github.com/HozSensei/KageLegacy/pull/322).** Onglet FR/EN, API admin, cohortes scellées d’activation et de rétention des inscrits directs, conversion des invités et santé du processus. Migration rejouée sur MySQL 8.4 isolé. Tests d’accès, de scellement concurrent et de confidentialité, suite ACQ-005.2 (dont 100/10 après 90 expirations), lint, build, 91 tests frontend et contrôles Chromium. [Fichiers, formules, tests et limites](ACQ-005.3-TABLEAU-DE-BORD.md) · [Captures](acq-005-3-captures/README.md)
+- Lors de la première revue, les cascades d’expiration empêchaient de publier des dénominateurs fiables pour les vues, parcours, sources, campagnes, pages, CTA et l’activation invitée. L’intervention complémentaire ci-dessus traite ces points.
 
 ### ACQ-005.1 — Audit et proposition soumis à validation
 

@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, randomBytes } from 'node:crypto';
 import mysql from 'mysql2/promise';
+import { recordCoverage } from './acquisitionCoverage.js';
+import { sealAcquisitionDashboard } from './acquisitionDashboard.js';
 import { databaseOptions } from '../config/database.js';
 
 export const analyticsPool = mysql.createPool({
@@ -60,7 +62,15 @@ export function analyticsRequestContext(req, _res, next) {
   return context.run({ browser: digest(token), actor: Number(req.user.id) }, next);
 }
 
-export async function grantConsent(user) {
+export async function grantConsent(user, previousToken) {
+  if (previousToken) {
+    const [result] = await analyticsPool.execute(
+      `UPDATE acq_browser SET granted_at = UTC_TIMESTAMP(6), owner_id = COALESCE(owner_id, ?)
+        WHERE token_hash = ? AND (owner_id IS NULL OR owner_id = ?)`,
+      [user?.id ?? null, digest(previousToken), user?.id ?? null],
+    );
+    if (result.affectedRows) return previousToken;
+  }
   const token = randomBytes(32).toString('hex');
   await query(
     'INSERT INTO acq_browser (token_hash, owner_id, granted_at) VALUES (?, ?, UTC_TIMESTAMP(6))',
@@ -252,6 +262,13 @@ export function recordAuthentication(req, user, event) {
         [user.id, kind, kind, initial],
       );
       if (initial) await db.execute('UPDATE acq_journey SET claimed = TRUE WHERE id = ?', [initial]);
+      if (kind) {
+        try {
+          await db.execute('INSERT INTO acq_creation_consent (owner_id, browser_hash) VALUES (?, ?)', [user.id, key]);
+        } catch (error) {
+          if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
+        }
+      }
     } else if (event === 'guest_created' || event === 'permanent_created') {
       return;
     }
@@ -306,24 +323,99 @@ export async function lockGuestCohorts(db, { allowMissing = !analyticsPurgeEnabl
 }
 
 export async function preserveExpiredGuest(db, userId, cursor) {
-  await db.execute(
-    `INSERT INTO acq_guest_expiry_totals (cohort_day, expired_guests)
-     SELECT cohort_day, 1 FROM acq_account
-     WHERE owner_id = ? AND created_kind = 'guest' AND cohort_day > ?
-     ON DUPLICATE KEY UPDATE expired_guests = expired_guests + 1`,
-    [userId, cursor.sealed_through],
-  );
-  // Preserve the browser's choice while removing its links to the expiring guest.
-  await db.execute(
-    'DELETE j FROM acq_journey j JOIN acq_browser b ON b.token_hash = j.browser_hash WHERE b.owner_id = ?',
-    [userId],
-  );
+  // Keep a bounded, withdrawable contribution, with no link to the deleted user.
+  let preserved = false;
+  try {
+    const [snapshot] = await db.execute(
+      `INSERT INTO acq_expired_activation
+       (first_observed_at, initial_journey, browser_hash, character_at, started_at, finished_at, outcome)
+       SELECT a.first_observed_at, a.initial_journey, cc.browser_hash, c.occurred_at, s.occurred_at, f.occurred_at, f.outcome
+         FROM acq_account a JOIN acq_creation_consent cc ON cc.owner_id = a.owner_id
+         LEFT JOIN acq_business_event c ON c.owner_id = a.owner_id AND c.event_key = 'character_created'
+         LEFT JOIN acq_business_event s ON s.owner_id = a.owner_id AND s.event_key = 'first_mission_started'
+         LEFT JOIN acq_business_event f ON f.owner_id = a.owner_id AND f.event_key = 'first_mission_finished'
+        WHERE a.owner_id = ? AND a.created_kind = 'guest'`, [userId],
+    );
+    preserved = snapshot.affectedRows > 0;
+  } catch (error) {
+    if (error.code !== 'ER_NO_SUCH_TABLE' || analyticsPurgeEnabled()) throw error;
+    await db.execute(
+      'DELETE j FROM acq_journey j JOIN acq_browser b ON b.token_hash = j.browser_hash WHERE b.owner_id = ?',
+      [userId],
+    );
+  }
+  if (!preserved) {
+    await db.execute(
+      `INSERT INTO acq_guest_expiry_totals (cohort_day, expired_guests)
+       SELECT cohort_day, 1 FROM acq_account
+       WHERE owner_id = ? AND created_kind = 'guest' AND cohort_day > ?
+       ON DUPLICATE KEY UPDATE expired_guests = expired_guests + 1`,
+      [userId, cursor.sealed_through],
+    );
+  }
+  // Detach consent from the expiring account; the browser can still withdraw.
   await db.execute('UPDATE acq_browser SET owner_id = NULL WHERE owner_id = ?', [userId]);
 }
 
+async function flagPurgeFailure() {
+  counters.purgeErrors++;
+  try {
+    await recordCoverage(analyticsPool, { incomplete: true });
+  } catch {
+    // Coverage itself can be unavailable.
+  }
+  reportHealth();
+}
+
 export async function purgeAnalytics() {
+  try {
+    await transaction(async db => {
+      await lockGuestCohorts(db);
+      await sealAcquisitionDashboard(db);
+    });
+  } catch {
+    await flagPurgeFailure();
+  }
+  try {
+    await sealGuestCohorts();
+  } catch {
+    await flagPurgeFailure();
+  }
+  // Data expiration must also run when either aggregate is unavailable.
+  await transaction(async db => {
+    await db.execute('DELETE FROM acq_account WHERE first_observed_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
+    await db.execute('DELETE FROM acq_public_event WHERE occurred_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
+    try {
+      await db.execute('DELETE FROM acq_expired_activation WHERE first_observed_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
+      await db.execute('DELETE FROM acq_operational_hour WHERE hour_start < UTC_TIMESTAMP() - INTERVAL 180 DAY');
+    } catch (error) {
+      if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
+    }
+    await db.execute('DELETE FROM acq_journey WHERE last_seen_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
+    try {
+      await db.execute(`DELETE b FROM acq_browser b
+      WHERE b.granted_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR
+        AND NOT EXISTS (SELECT 1 FROM acq_journey j WHERE j.browser_hash = b.token_hash)
+        AND NOT EXISTS (SELECT 1 FROM acq_creation_consent c WHERE c.browser_hash = b.token_hash)
+        AND NOT EXISTS (SELECT 1 FROM acq_expired_activation a WHERE a.browser_hash = b.token_hash)`);
+    } catch (error) {
+      if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
+      await db.execute('DELETE FROM acq_browser WHERE granted_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
+    }
+  });
+}
+
+async function sealGuestCohorts() {
   await transaction(async db => {
     const cursor = await lockGuestCohorts(db);
+    const [[installed]] = await db.execute(
+      "SELECT COUNT(*) AS present FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'acq_expired_activation'",
+    );
+    const expired = installed.present ? `
+      UNION ALL
+      SELECT DATE(first_observed_at), COUNT(*), 0 FROM acq_expired_activation
+       WHERE DATE(first_observed_at) > ? AND DATE(first_observed_at) <= UTC_DATE() - INTERVAL 8 DAY
+       GROUP BY DATE(first_observed_at)` : '';
     await db.execute(
       `INSERT INTO acq_guest_cohort (cohort_day, guests, converted)
        SELECT cohort_day, SUM(guests), SUM(converted) FROM (
@@ -336,18 +428,17 @@ export async function purgeAnalytics() {
          UNION ALL
          SELECT cohort_day, expired_guests, 0 FROM acq_guest_expiry_totals
          WHERE cohort_day > ? AND cohort_day <= UTC_DATE() - INTERVAL 8 DAY
+         ${expired}
        ) AS counts
        GROUP BY cohort_day
        HAVING SUM(converted) >= 10 AND SUM(guests) - SUM(converted) >= 10`,
-      [cursor.sealed_through, cursor.sealed_through],
+      [cursor.sealed_through, cursor.sealed_through, ...(installed.present ? [cursor.sealed_through] : [])],
     );
     await db.execute(
       'UPDATE acq_cohort_cursor SET sealed_through = GREATEST(sealed_through, UTC_DATE() - INTERVAL 8 DAY) WHERE id = 1',
     );
     await db.execute('DELETE FROM acq_guest_expiry_totals WHERE cohort_day <= UTC_DATE() - INTERVAL 8 DAY');
     await db.execute('DELETE FROM acq_guest_cohort WHERE cohort_day <= UTC_DATE() - INTERVAL 180 DAY');
-    await db.execute('DELETE FROM acq_account WHERE first_observed_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
-    await db.execute('DELETE FROM acq_browser WHERE granted_at <= UTC_TIMESTAMP(6) - INTERVAL 719 HOUR');
   });
 }
 
@@ -375,6 +466,25 @@ export function startAnalyticsPurge() {
     } finally {
       running = false;
     }
+  }
+  if (analyticsEnabled()) {
+    let previousLosses = 0;
+    let runningCoverage = false;
+    const heartbeat = async () => {
+      if (runningCoverage) return;
+      runningCoverage = true;
+      const losses = counters.failed + counters.dropped + counters.requestErrors + counters.purgeErrors;
+      try {
+        await recordCoverage(analyticsPool, { incomplete: losses !== previousLosses });
+        previousLosses = losses;
+      } catch {
+        // A missing heartbeat is treated as unknown coverage.
+      } finally {
+        runningCoverage = false;
+      }
+    };
+    void heartbeat();
+    setInterval(heartbeat, 30_000).unref();
   }
   void tick();
   setInterval(tick, 60 * 60 * 1000).unref();

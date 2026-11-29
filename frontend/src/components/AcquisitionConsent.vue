@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
+import { rememberAudienceClick } from '../utils/audienceClick.js';
 import { useAuthStore } from '../stores/auth.js';
 import { readAudienceChoice, setAudienceChoice } from '../utils/privacyPreferences.js';
 
@@ -30,6 +31,8 @@ let statusRevision = 0;
 let domains = [];
 let campaigns = [];
 let retryTimer;
+let pendingEvent = Promise.resolve();
+let documentReferrerUsed = false;
 
 async function request(path, body, keepalive = false) {
   const res = await fetch(endpoint + path, {
@@ -77,7 +80,7 @@ function send(type) {
   if (!granted.value || pending.value || refused.value || !page.value || !globalThis.crypto?.randomUUID) return;
   const data = { type, page: page.value, id: crypto.randomUUID() };
   if (type === 'public_page_view') {
-    if (document.referrer) {
+    if (!documentReferrerUsed && document.referrer) {
       try {
         const referrer = new URL(document.referrer);
         if (referrer.hostname !== window.location.hostname && ['http:', 'https:'].includes(referrer.protocol)) {
@@ -89,13 +92,20 @@ function send(type) {
         // Ignore invalid referrers.
       }
     }
+    documentReferrerUsed = true;
     const fields = ['utm_source', 'utm_medium', 'utm_campaign'];
     const values = fields.map(field => route.query[field]);
     if (values.every(value => typeof value === 'string') && campaigns.includes(values.join(':'))) {
       fields.forEach((field, index) => { data[field] = values[index]; });
     }
   }
-  void request('/event', data, true).catch(() => {});
+  const submission = pendingEvent.then(() => {
+    if (!granted.value || pending.value || refused.value) return;
+    return request('/event', data, true);
+  });
+  pendingEvent = submission.catch(() => {});
+  if (type === 'guest_cta_click' || type === 'register_cta_click') rememberAudienceClick(submission);
+  else void submission.catch(() => {});
 }
 
 function onClick(event) {

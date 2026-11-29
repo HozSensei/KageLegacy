@@ -9,6 +9,7 @@ import {
   analyticsHealth, analyticsIdle, analyticsPool, analyticsRequestContext, grantConsent, purgeAnalytics, recordMilestone, recordPublic,
 } from '../src/services/acquisitionAnalytics.js';
 
+import { readAcquisitionOperational } from '../src/services/acquisitionOperational.js';
 import { deleteExpiredGuest, deleteUserAccount } from '../src/services/accountDeletionService.js';
 
 if (process.env.NODE_ENV === 'production' || !/^kage_acq_[a-z0-9_]+_e2e$|^kage_acq_e2e$/.test(process.env.DB_NAME ?? '')) {
@@ -169,6 +170,10 @@ try {
   await request(prefix + '/event', { ...view, id: randomUUID() }, expired);
   await query('UPDATE acq_browser SET granted_at = UTC_TIMESTAMP() - INTERVAL 31 DAY');
   await purgeAnalytics();
+  assert.equal((await events()).length, 1, 'Recent views survive consent expiry');
+  assert.equal((await request(prefix + '/event', { ...view, id: randomUUID() }, expired)).status, 204);
+  assert.equal((await events()).length, 1, 'Expired consent cannot record a new view');
+  assert.equal((await request(prefix + '/consent', { granted: false }, expired)).status, 204);
   assert.equal((await events()).length, 0);
 
   const anonymous = getCookie(await request(prefix + '/consent', { granted: true }), 'kage_audience_v1');
@@ -278,6 +283,14 @@ try {
       (SELECT id FROM acq_journey WHERE browser_hash = UNHEX(SHA2(?, 256))) WHERE owner_id = ?`,
     [survivingConsent, expiredGuest.id],
   );
+  const [{ date: operationalStart }] = await query(
+    "SELECT DATE_FORMAT(observed_from, '%Y-%m-%d %H:%i:%s.%f') AS date FROM acq_operational_start WHERE id = 1",
+  );
+  await query('UPDATE acq_operational_start SET observed_from = UTC_DATE() - INTERVAL 15 DAY WHERE id = 1');
+  for (const id of fixtureIds.slice(10, 100)) {
+    const token = id === expiredGuest.id ? survivingConsent : await grantConsent({ id });
+    await query('INSERT INTO acq_creation_consent (owner_id, browser_hash) VALUES (?, UNHEX(SHA2(?, 256)))', [id, token]);
+  }
   // An explicit erasure before sealing must leave no individual contribution.
   await deleteUserAccount({ id: fixtureIds[100], is_guest: true });
   for (const id of fixtureIds.slice(10, 100)) {
@@ -288,9 +301,14 @@ try {
   assert.equal((await query(
     'SELECT COUNT(*) AS count FROM acq_journey WHERE browser_hash = UNHEX(SHA2(?, 256))',
     [survivingConsent],
-  ))[0].count, 0);
-  const [assembled] = await query('SELECT expired_guests FROM acq_guest_expiry_totals WHERE cohort_day = ?', [clock.cohort]);
-  assert.equal(assembled.expired_guests, 90);
+  ))[0].count, 1);
+  const [assembled] = await query('SELECT COUNT(*) AS expired FROM acq_expired_activation WHERE DATE(first_observed_at) = ?', [clock.cohort]);
+  assert.equal(assembled.expired, 90);
+  const operational = await readAcquisitionOperational(analyticsPool, { days: 30 });
+  const cohort = operational.accounts.find(row => row.kind === 'guest' && row.day === clock.cohort);
+  assert.equal(cohort.accounts, 100);
+  assert.equal(cohort.converted, 10);
+  await query('UPDATE acq_operational_start SET observed_from = ? WHERE id = 1', [operationalStart]);
   const smallDateSql = 'UTC_DATE() - INTERVAL 9 DAY';
   await query('UPDATE acq_cohort_cursor SET sealed_through = UTC_DATE() - INTERVAL 10 DAY');
   await query(`INSERT INTO acq_guest_expiry_totals SELECT ${smallDateSql}, 3`);

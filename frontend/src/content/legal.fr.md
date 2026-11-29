@@ -72,7 +72,7 @@ Le service utilise notamment :
 
 Ces éléments sont nécessaires au fonctionnement ou à votre confort d’utilisation. Aucun réseau publicitaire tiers n’est intégré dans le client à la date de rédaction de cette page.
 
-Lorsque la mesure d’audience est disponible, vous pouvez l’accepter ou la refuser. Après acceptation, un cookie propre à Kagekuni autorise la mesure dans ce navigateur pendant 30 jours au maximum. Nous mesurons les visites, la langue et la provenance réduite, les campagnes reconnues, les clics et les étapes réussies du parcours de jeu. Ces données servent à améliorer l’accueil et l’expérience. Aucun prestataire externe de mesure n’intervient dans cette collecte.
+Lorsque la mesure d’audience est disponible, vous pouvez l’accepter ou la refuser. Après acceptation, un cookie propre à Kagekuni autorise la mesure dans ce navigateur pendant 30 jours au maximum. Le cookie peut rester présent jusqu’à 60 jours pour permettre le retrait des données de mesure associées. Nous mesurons les visites, la langue et la provenance réduite, les campagnes reconnues, les clics et les étapes réussies du parcours de jeu. Ces données servent à améliorer l’accueil et l’expérience. Aucun prestataire externe de mesure n’intervient dans cette collecte.
 
 Les données liées à votre navigateur ou à votre compte sont conservées jusqu’à 30 jours. Des statistiques globales de conversion des invités, agrégées sans identifiant et protégées contre les faibles effectifs, sont conservées jusqu’à 180 jours.
 

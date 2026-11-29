@@ -72,7 +72,7 @@ The service uses notably:
 
 These are required for operation or convenience. No third-party ad network is integrated in the client as of this page’s writing.
 
-When audience measurement is available, you can accept or decline it. After acceptance, a Kagekuni cookie enables measurement in that browser for up to 30 days. We measure visits, language and limited referral data, recognised campaigns, clicks, and completed game milestones. We use these data to improve onboarding and the game experience. This collection uses no external audience measurement provider.
+When audience measurement is available, you can accept or decline it. After acceptance, a Kagekuni cookie enables measurement in that browser for up to 30 days. The cookie can remain for up to 60 days so you can withdraw the associated measurement data. We measure visits, language and limited referral data, recognised campaigns, clicks, and completed game milestones. We use these data to improve onboarding and the game experience. This collection uses no external audience measurement provider.
 
 Data linked to your browser or account are kept for up to 30 days. Overall guest conversion statistics, aggregated without identifiers and protected against revealing small groups, are kept for up to 180 days.
 
