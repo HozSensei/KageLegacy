@@ -11,7 +11,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <router-link v-if="auth.user" to="/home" data-audience-event="resume_cta_click" class="btn-primary btn-lg">
+  <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
     {{ t('landing.resume') }}
   </router-link>
   <template v-else-if="auth.checked">

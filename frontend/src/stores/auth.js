@@ -1,4 +1,4 @@
-import { waitForAudienceClick } from '../utils/audienceClick.js';
+import { trackAccount } from '../utils/ga4.js';
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { readApiError, parseApiResponse } from '../utils/http.js';
@@ -75,7 +75,6 @@ export const useAuthStore = defineStore('auth', () => {
       const payload = { idToken };
       if (language) payload.language = language === 'en' ? 'en' : 'fr';
 
-      await waitForAudienceClick();
       const res = await fetch(`${API_BASE}/api/auth/google`, {
         method: 'POST',
         credentials: 'include',
@@ -86,6 +85,8 @@ export const useAuthStore = defineStore('auth', () => {
       if (!ok) throw new Error(await readApiError(res, body));
       user.value = body.user;
       profile.value = body.profile;
+      if (body.action === 'registered') trackAccount('sign_up', 'google');
+      if (body.action === 'converted') trackAccount('guest_converted');
       return true;
     } catch (e) {
       error.value = e.message;
@@ -102,7 +103,6 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const payload = { email, password, language };
 
-      await waitForAudienceClick();
       const res = await fetch(`${API_BASE}/api/auth/register`, {
         method: 'POST',
         credentials: 'include',
@@ -113,6 +113,7 @@ export const useAuthStore = defineStore('auth', () => {
       if (!ok) throw new Error(await readApiError(res, body));
       user.value = body.user;
       profile.value = body.profile;
+      if (res.status === 201) trackAccount('sign_up', 'email');
       return true;
     } catch (e) {
       error.value = e.message;
@@ -140,7 +141,6 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
     try {
       const lang = language === 'en' ? 'en' : 'fr';
-      await waitForAudienceClick();
       const res = await fetch(`${API_BASE}/api/auth/guest`, {
         method: 'POST',
         credentials: 'include',
@@ -151,6 +151,7 @@ export const useAuthStore = defineStore('auth', () => {
       if (!ok) throw new Error(await readApiError(res, body));
       user.value = body.user;
       profile.value = body.profile;
+      if (res.status === 201) trackAccount('guest_created');
       return true;
     } catch (e) {
       error.value = e.message;
@@ -175,6 +176,7 @@ export const useAuthStore = defineStore('auth', () => {
       if (!ok) throw new Error(await readApiError(res, body));
       user.value = body.user;
       profile.value = body.profile;
+      trackAccount('guest_converted');
       return true;
     } catch (e) {
       error.value = e.message;

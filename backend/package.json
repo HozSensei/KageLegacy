@@ -8,9 +8,6 @@
     "start": "node src/index.js",
     "lint": "eslint src --max-warnings 0",
     "format": "prettier --write \"src/**/*.{js,json}\"",
-    "db:migrate-acquisition": "node scripts/migrateAcquisitionAnalytics.js",
-    "analytics:purge": "node scripts/purgeAcquisitionAnalytics.js",
-    "test:acquisition": "node scripts/testAcquisitionAnalytics.js",
     "db:migrate": "node src/db/migrate.js",
     "db:seed": "npm run db:seed-v2",
     "db:seed-cards": "node scripts/seedCards.js",
@@ -63,9 +60,7 @@
     "e2e:ensure-player": "node scripts/e2eEnsurePlayerCharacter.js",
     "guest:purge": "node scripts/purgeExpiredGuests.js",
     "audit:imports": "node scripts/auditCrossImports.js",
-    "audit:i18n": "node scripts/auditCatalogI18n.js",
-    "db:migrate-acquisition-dashboard": "node scripts/migrateAcquisitionDashboard.js",
-    "test:acquisition-dashboard": "node scripts/testAcquisitionDashboard.js"
+    "audit:i18n": "node scripts/auditCatalogI18n.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

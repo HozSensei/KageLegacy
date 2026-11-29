@@ -72,11 +72,11 @@ The service uses notably:
 
 These are required for operation or convenience. No third-party ad network is integrated in the client as of this page’s writing.
 
-When audience measurement is available, you can accept or decline it. After acceptance, a Kagekuni cookie enables measurement in that browser for up to 30 days. The cookie can remain for up to 60 days so you can withdraw the associated measurement data. We measure visits, language and limited referral data, recognised campaigns, clicks, and completed game milestones. We use these data to improve onboarding and the game experience. This collection uses no external audience measurement provider.
+With your consent, we use **Google Analytics 4**, a Google service, to measure visits and game milestones for statistical purposes. Google receives the pages and milestones measured, the referring domain and selected approved campaigns, along with technical data and cookie-based browser identifiers. An IP address is used when connecting to the service. We exclude Kagekuni account identifiers, email addresses and player names from events. Advertising measurement is disabled.
 
-Data linked to your browser or account are kept for up to 30 days. Overall guest conversion statistics, aggregated without identifiers and protected against revealing small groups, are kept for up to 180 days.
+Analytics cookie lifetimes and event data retention depend on the Google Analytics property settings. We will publish the chosen durations, Google's processing terms, and information about transfers outside the EEA and applicable safeguards after review and before activation.
 
-Use **Privacy preferences** in the footer or account settings to withdraw consent. Withdrawal linked to an account applies to its associated browsers and deletes measurement data that can still identify you. When offline, this browser stops sending data as soon as you withdraw. The server must confirm the withdrawal before applying it to other browsers and deleting the data. The local preference allows this browser to retry when you reconnect. Declining or withdrawing does not restrict access to the game.
+You can withdraw consent in **Privacy preferences** in the footer or account settings. Withdrawal stops new transmissions from this browser and removes accessible Google Analytics cookies. It does not erase data Google has already received or automatically apply to other browsers. To exercise your rights, including access to or deletion of previously collected data, contact the controller identified in this notice. You can keep playing after declining or withdrawing consent.
 
 ## 7. Payments
 

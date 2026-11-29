@@ -1,9 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { getConnection, query } from '../config/database.js';
-import { analyticsEnabled, analyticsHealth, analyticsPool } from '../services/acquisitionAnalytics.js';
-import { readAcquisitionOperational } from '../services/acquisitionOperational.js';
-import { readAcquisitionDashboard } from '../services/acquisitionDashboard.js';
 import { requireAdmin } from '../middleware/admin.js';
 import { ASPIRANT_RANK, DEFAULT_AVATAR_ID } from '../services/characterAppearance.js';
 import { resetCharacterToFreshState } from '../services/characterFreshResetService.js';
@@ -85,47 +82,6 @@ const resetSchema = z
   );
 
 router.use(requireAdmin);
-
-const acquisitionQuery = z.object({
-  days: z.enum(['7', '30', '90']).default('30'),
-  language: z.enum(['fr', 'en']).optional(),
-  source: z.enum(['organic', 'referral', 'campaign', 'direct_or_unknown']).optional(),
-  landing: z.enum([
-    '/fr/', '/en/', '/fr/regles', '/en/rules', '/fr/jeu-de-cartes-ninja', '/en/ninja-card-game',
-    '/fr/rpg-ninja', '/en/ninja-rpg', '/fr/jeu-de-cartes-roguelite', '/en/roguelite-card-game',
-    '/fr/jeu-de-cartes-multijoueur', '/en/multiplayer-card-game',
-  ]).optional(),
-}).strict();
-
-router.get('/acquisition', async (req, res) => {
-  res.set('Cache-Control', 'private, no-store');
-  const params = acquisitionQuery.safeParse(req.query);
-  if (!params.success) return res.sendStatus(400);
-
-  const health = analyticsHealth();
-  const state = analyticsEnabled() ? 'enabled' : 'disabled';
-  try {
-    const filters = { ...params.data, days: Number(params.data.days) };
-    const db = await analyticsPool.getConnection();
-    try {
-      await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
-      await db.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
-      const operational = await readAcquisitionOperational(db, filters);
-      const cohorts = await readAcquisitionDashboard(db, filters.days, operational.start);
-      await db.commit();
-      return res.json({ ...cohorts, operational, state, health });
-    } finally {
-      try {
-        await db.rollback();
-      } finally {
-        db.release();
-      }
-    }
-  } catch (error) {
-    if (error.code === 'ER_NO_SUCH_TABLE') return res.json({ state, health, schemaMissing: true });
-    return res.status(503).json({ state: 'unavailable', health });
-  }
-});
 
 router.get('/players', async (req, res, next) => {
   try {

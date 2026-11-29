@@ -81,7 +81,7 @@ async function playAsGuest() {
             <router-link :to="publicPath('rules', locale)" class="landing__nav-link" data-testid="landing-rules-link">
               {{ t('rules.link') }}
             </router-link>
-            <router-link v-if="auth.user" to="/home" data-audience-event="resume_cta_click" class="btn-secondary btn-sm">
+            <router-link v-if="auth.user" to="/home" class="btn-secondary btn-sm">
               {{ t('landing.resume') }}
             </router-link>
             <template v-else-if="auth.checked">
@@ -93,7 +93,7 @@ async function playAsGuest() {
             <ThemeToggle />
           </nav>
           <div class="landing__nav-mobile">
-            <router-link v-if="auth.user" to="/home" data-audience-event="resume_cta_click" class="landing__nav-link">
+            <router-link v-if="auth.user" to="/home" class="landing__nav-link">
               {{ t('landing.resume') }}
             </router-link>
             <router-link v-else-if="auth.checked" to="/login" class="landing__nav-link" data-testid="landing-login-mobile">
@@ -147,7 +147,7 @@ async function playAsGuest() {
                 >
                   {{ t('rules.link') }}
                 </router-link>
-                <router-link v-if="auth.user" to="/home" data-audience-event="resume_cta_click" class="landing-menu__link" @click="closeMenu">
+                <router-link v-if="auth.user" to="/home" class="landing-menu__link" @click="closeMenu">
                   {{ t('landing.resume') }}
                 </router-link>
                 <router-link v-else-if="auth.checked" to="/register" data-audience-event="register_cta_click" class="landing-menu__link" @click="closeMenu">
@@ -263,7 +263,7 @@ async function playAsGuest() {
           <h2 class="t-display landing__close-title">{{ t('landing.closeTitle') }}</h2>
           <p class="landing__close-lead">{{ t(auth.checked && !auth.user ? 'landing.closeLead' : 'landing.resumeLead') }}</p>
           <div class="landing__actions">
-            <router-link v-if="auth.user" to="/home" data-audience-event="resume_cta_click" class="btn-primary btn-lg">
+            <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
               {{ t('landing.resume') }}
             </router-link>
             <template v-else-if="auth.checked">

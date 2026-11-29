@@ -1,5 +1,3 @@
-import { recordCoverage } from './acquisitionCoverage.js';
-import { analyticsPurgeEnabled, lockGuestCohorts, preserveExpiredGuest, recordAnalyticsRequestError } from './acquisitionAnalytics.js';
 import { query } from '../config/database.js';
 import { inTransaction } from '../db/transaction.js';
 import { findUserByUsername, verifyPassword } from './authService.js';
@@ -37,25 +35,18 @@ async function verifyDeletePassword(user, password) {
 export async function deleteUserAccount(user, { password } = {}) {
   await verifyDeletePassword(user, password);
 
-  await withOptionalAnalytics(async (db, analytics) => {
-    if (analytics) await analytics(() => lockGuestCohorts(db));
-    await deleteAccountRows(db, user.id);
-    return true;
-  });
+  await inTransaction(db => deleteAccountRows(db, user.id));
 
   return { ok: true };
 }
 
-// Serialize guest expiration with cohort sealing and account conversion.
 export async function deleteExpiredGuest(userId) {
-  return withOptionalAnalytics(async (db, analytics) => {
-    const cursor = analytics && await analytics(() => lockGuestCohorts(db));
+  return inTransaction(async db => {
     const [[guest]] = await db.execute(
       `SELECT id FROM users WHERE id = ? AND is_guest = TRUE
        AND guest_expires_at < UTC_TIMESTAMP() FOR UPDATE`, [userId],
     );
     if (!guest) return false;
-    if (cursor) await analytics(() => preserveExpiredGuest(db, userId, cursor));
     await deleteAccountRows(db, userId);
     return true;
   });
@@ -64,32 +55,4 @@ export async function deleteExpiredGuest(userId) {
 async function deleteAccountRows(db, id) {
   await db.execute('DELETE FROM user_sessions WHERE user_id = ?', [id]);
   await db.execute('DELETE FROM users WHERE id = ?', [id]);
-}
-
-class AnalyticsDeletionError extends Error {}
-
-async function withOptionalAnalytics(work) {
-  const analytics = async operation => {
-    try {
-      return await operation();
-    } catch (cause) {
-      throw new AnalyticsDeletionError('Analytics unavailable during account deletion', { cause });
-    }
-  };
-  try {
-    return await inTransaction(db => work(db, analytics));
-  } catch (error) {
-    if (!(error instanceof AnalyticsDeletionError)) throw error;
-    const deleted = await inTransaction(db => work(db, null));
-    if (deleted && analyticsPurgeEnabled()) {
-      recordAnalyticsRequestError();
-      try {
-        await recordCoverage({ execute: query }, { incomplete: true });
-      } catch {
-        // A missing coverage table also makes the dashboard unavailable.
-        console.warn('[analytics] could not persist account deletion loss');
-      }
-    }
-    return deleted;
-  }
 }

@@ -1,3 +1,4 @@
+import { observeMission } from '../utils/ga4.js';
 import { onScopeDispose, ref, shallowRef } from 'vue';
 import { parseApiResponse, readApiError } from '../utils/http.js';
 
@@ -72,6 +73,7 @@ export function useCoopApi({ interval = 2000, request = defaultRequest } = {}) {
       if (current !== controller) return null;
       if (body.room) room.value = body.room;
       if (body.run) {
+        observeMission(body.run, 'coop', isWrite && path.endsWith('/start'));
         const prevAlly = run.value?.ally;
         const nextAlly = body.run.ally;
         const ally =

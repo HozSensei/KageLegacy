@@ -1,28 +1,28 @@
 export const privacyPreferences = Symbol('privacyPreferences');
 
-const key = 'kage-audience-v1-choice';
-let currentChoice = null;
+export const preferenceKey = 'kage-ga4-v1-choice';
+let memoryChoice = null;
 
 export function readAudienceChoice() {
+  if (memoryChoice) return memoryChoice;
   try {
-    return localStorage.getItem(key);
+    const choice = localStorage.getItem(preferenceKey);
+    if (choice === 'accepted' || choice === 'refused') return choice;
+    if (localStorage.getItem('kage-audience-v1-choice') ||
+        document.cookie.split(';').some(cookie => cookie.trim() === 'kage_audience_declined=1')) {
+      return 'refused';
+    }
   } catch {
-    return currentChoice;
+    return null;
   }
+  return null;
 }
 
 export function setAudienceChoice(choice) {
-  currentChoice = choice;
   try {
-    if (choice) localStorage.setItem(key, choice);
-    else localStorage.removeItem(key);
+    localStorage.setItem(preferenceKey, choice);
+    memoryChoice = null;
   } catch {
-    // The current tab still keeps the choice in memory.
+    memoryChoice = choice; // A storage restriction limits the choice to this document.
   }
-  const secure = location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `kage_audience_declined=${choice ? '1' : ''}; Path=/; SameSite=Strict; Max-Age=${choice ? 2592000 : 0}${secure}`;
-}
-
-export function audienceDeclined() {
-  return Boolean(currentChoice || readAudienceChoice());
 }
