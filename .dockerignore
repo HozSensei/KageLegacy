@@ -9,6 +9,8 @@ cypress.config.js
 !README.md
 !frontend/src/content/rules.fr.md
 !frontend/src/content/rules.en.md
+!frontend/src/content/legal.fr.md
+!frontend/src/content/legal.en.md
 .env
 .env.*
 !.env.example
