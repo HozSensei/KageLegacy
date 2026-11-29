@@ -175,6 +175,8 @@ async function playAsGuest() {
             <p v-if="auth.error" class="alert alert--error mt-4">{{ auth.error }}</p>
           </div>
 
+          <slot name="hero-illustration" />
+
           <div v-if="!theme" class="landing__hero-cards anim-rise" style="--delay: 200ms">
             <LandingCardCarousel :pool-size="9" :autoplay-ms="0" />
           </div>

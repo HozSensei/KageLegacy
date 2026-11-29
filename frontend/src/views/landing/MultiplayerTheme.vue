@@ -25,8 +25,8 @@ const deckFan = [themeCards[3], themeCards[2], themeCards[0], themeCards[1], the
 
 <template>
   <LandingView :theme="copy">
-    <template #hero-art>
-      <div class="prototype-hero-art coop-hero-art"><img :src="duo" width="1536" height="1024" alt="" fetchpriority="high" /></div>
+    <template #hero-illustration>
+      <div class="coop-hero-art"><img :src="duo" width="1536" height="1024" alt="" fetchpriority="high" /></div>
     </template>
     <template #heading>
       {{ fr ? 'Deux ninjas.' : 'Two ninja.' }} <em>{{ fr ? 'Une mission.' : 'One mission.' }}</em>
