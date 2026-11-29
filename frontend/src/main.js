@@ -7,7 +7,7 @@ import { initTheme } from './composables/useTheme.js'
 import { pageMetadata } from './publicPages.js'
 import { useAuthStore } from './stores/auth.js'
 import { writeStoredLocale } from './utils/localeStorage.js'
-import { installGa4Listeners, updateGa4 } from './utils/ga4.js'
+import { ga4Available, installGa4Listeners, loadGa4Config, updateGa4 } from './utils/ga4.js'
 import './style.css'
 
 const nativeFetch = window.fetch.bind(window)
@@ -44,9 +44,9 @@ router.isReady().then(() => {
   app.mount(mountPoint)
   initTheme()
   const auth = useAuthStore(pinia)
-  installGa4Listeners()
+  void loadGa4Config().then(installGa4Listeners)
   watch(
-    [router.currentRoute, () => auth.checked, () => auth.user, () => auth.error],
+    [ga4Available, router.currentRoute, () => auth.checked, () => auth.user, () => auth.error],
     () => updateGa4(router.currentRoute.value, auth),
     { immediate: true, flush: 'sync' },
   )

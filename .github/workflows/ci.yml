@@ -51,6 +51,38 @@ jobs:
       - name: Build production image
         run: docker build --target production --tag kage-legacy:ci .
 
+      - name: Verify GA4 runtime configuration on the same image
+        run: |
+          docker network create ga4-ci
+          docker run -d --name ga4-db --network ga4-ci \
+            -e MYSQL_ROOT_PASSWORD=ci-root -e MYSQL_DATABASE=kage_ga4_ci \
+            -e MYSQL_USER=kage -e MYSQL_PASSWORD=ci-kage mysql:8.0
+
+          check_config() {
+            local expected="$1"
+            shift
+            docker rm -f ga4-app >/dev/null 2>&1 || true
+            docker run -d --name ga4-app --network ga4-ci -p 127.0.0.1:31882:80 \
+              -e DB_HOST=ga4-db -e DB_USER=kage -e DB_PASSWORD=ci-kage -e DB_NAME=kage_ga4_ci \
+              -e SKIP_V2_SEEDS=1 -e ENABLE_SCHEDULER=false "$@" kage-legacy:ci
+            local url=http://127.0.0.1:31882/ga4-config.json
+            if ! curl --fail --silent --retry 60 --retry-delay 1 --retry-all-errors \
+              --dump-header /tmp/ga4-headers --output /tmp/ga4-config "$url"; then
+              docker logs ga4-app
+              return 1
+            fi
+            grep -qi '^cache-control: no-store' /tmp/ga4-headers
+            grep -qi '^content-type: application/json' /tmp/ga4-headers
+            test "$(cat /tmp/ga4-config)" = "{\"measurementId\":\"$expected\"}"
+          }
+
+          check_config G-ACQ006TEST -e GA_MEASUREMENT_ID=G-ACQ006TEST
+          check_config G-ACQ006NEW0 -e GA_MEASUREMENT_ID=G-ACQ006NEW0
+          check_config ''
+          check_config '' -e GA_MEASUREMENT_ID= -e VITE_GA_MEASUREMENT_ID=G-ACQ006TEST
+          check_config '' -e 'GA_MEASUREMENT_ID=G-ACQ006TEST"'
+          check_config G-ACQ006TEST -e VITE_GA_MEASUREMENT_ID=G-ACQ006TEST
+
   tcg-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 25

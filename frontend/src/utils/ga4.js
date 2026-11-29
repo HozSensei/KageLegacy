@@ -1,7 +1,28 @@
+import { computed, ref } from 'vue';
 import { preferenceKey, readAudienceChoice } from './privacyPreferences.js';
 
-const id = import.meta.env?.VITE_GA_MEASUREMENT_ID?.trim();
-export const ga4Available = Boolean(import.meta.env?.PROD && /^G-[A-Z0-9]{10}$/.test(id ?? ''));
+let id;
+const measurementId = ref(null);
+export const ga4Available = computed(() => measurementId.value !== null);
+
+export async function loadGa4Config() {
+  if (!import.meta.env?.PROD) return;
+  try {
+    const response = await fetch('/ga4-config.json', {
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) return;
+    const config = await response.json();
+    if (typeof config?.measurementId !== 'string' || !/^G-[A-Z0-9]{10}$/.test(config.measurementId)) return;
+    id = config.measurementId;
+    measurementId.value = id;
+  } catch {
+    // A missing or unavailable configuration leaves GA4 disabled.
+  }
+}
 const denied = {
   ad_storage: 'denied',
   ad_user_data: 'denied',
@@ -53,7 +74,7 @@ function referrerOrigin() {
 }
 
 function canMeasure() {
-  return ga4Available && context?.eligible && context.path &&
+  return ga4Available.value && context?.eligible && context.path &&
     readAudienceChoice() === 'accepted' && !exhausted;
 }
 
@@ -135,7 +156,7 @@ function refresh() {
 }
 
 export function updateGa4(route, auth) {
-  if (!ga4Available) return;
+  if (!ga4Available.value) return;
   const publicPage = route.meta.publicPage;
   context = {
     eligible: auth.checked && !auth.error && !auth.user?.isAdmin &&
@@ -155,7 +176,7 @@ export function syncGa4Choice() {
     return;
   }
   if (readAudienceChoice() === 'accepted') {
-    if (ga4Available) refresh();
+    if (ga4Available.value) refresh();
     return;
   }
   stop();
@@ -176,7 +197,7 @@ export function syncGa4Choice() {
 }
 
 export function installGa4Listeners() {
-  if (!ga4Available) return;
+  if (!ga4Available.value) return;
   window.addEventListener('storage', event => {
     if (event.key === preferenceKey || event.key === null) syncGa4Choice();
   });

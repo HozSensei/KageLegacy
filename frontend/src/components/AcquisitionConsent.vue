@@ -14,7 +14,7 @@ const opened = ref(false);
 const panel = ref(null);
 let trigger;
 const visible = computed(() => opened.value ||
-  (mounted.value && ga4Available && route.meta.publicPage && !choice.value));
+  (mounted.value && ga4Available.value && route.meta.publicPage && !choice.value));
 
 function updateChoice() {
   choice.value = readAudienceChoice();

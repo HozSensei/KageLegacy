@@ -1,6 +1,21 @@
 #!/bin/sh
 set -e
 
+# GA4 public config. An explicitly empty primary value disables the legacy alias.
+generate_ga_config() {
+  local id="${GA_MEASUREMENT_ID-${VITE_GA_MEASUREMENT_ID-}}"
+  case "$id" in
+    G-[A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]) ;;
+    *) id='' ;;
+  esac
+  rm -f /run/kage-ga4.json || return 1
+  printf '{"measurementId":"%s"}\n' "$id" > /run/kage-ga4.json.tmp &&
+    chmod 644 /run/kage-ga4.json.tmp &&
+    mv -f /run/kage-ga4.json.tmp /run/kage-ga4.json
+}
+
+generate_ga_config || echo "Configuration GA4 indisponible" >&2
+
 cd /app/backend
 
 echo "⏳ Attente MySQL…"

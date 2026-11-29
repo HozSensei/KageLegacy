@@ -22,8 +22,6 @@ ENV VITE_API_URL=
 # Version affichée dans le footer (tag de release, ex. v1.2.3)
 ARG VITE_APP_VERSION=
 ENV VITE_APP_VERSION=$VITE_APP_VERSION
-ARG VITE_GA_MEASUREMENT_ID=
-ENV VITE_GA_MEASUREMENT_ID=$VITE_GA_MEASUREMENT_ID
 RUN npm run build
 
 # --- Image de production ---

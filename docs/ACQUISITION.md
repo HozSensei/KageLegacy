@@ -193,9 +193,9 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 
 ### ACQ-006 — Remplacement des analytics internes
 
-- 29 novembre 2026 — Implémentation sur `codex/acq-006-ga4` depuis `main`. Clôture de la PR #323 sans fusion. Retrait de la collecte, des agrégats et du tableau de bord internes. Balise GA4 dans Vue, consentement FR/EN versionné, retrait synchronisé, URLs normalisées et événements de parcours. Le build reste désactivé en l’absence d’un ID. [Fichiers, guide de configuration et procédure historique](ACQ-006-GA4.md).
+- 29 novembre 2026 — Implémentation sur `codex/acq-006-ga4` depuis `main`. Clôture de la PR #323 sans fusion. Retrait de la collecte, des agrégats et du tableau de bord internes. Balise GA4 dans Vue, consentement FR/EN versionné, retrait synchronisé, URLs normalisées et événements de parcours. GA4 reste désactivé en l’absence d’un ID runtime valide. [Fichiers, guide de configuration et procédure historique](ACQ-006-GA4.md).
 - **Validation** — Lint, build/prérendu, douze URL SEO, 91 tests frontend, suites métier ciblées et Chromium avec tag simulé. Démarrage avec le scheduler sur MySQL isolé sans tables analytics. L’échec d’une fixture salons coop est également présent sur `main`. La construction Docker intégrale est confiée à la CI après un blocage local.
-- 29 novembre 2026 — Propriété GA4 créée par le propriétaire. L’identifiant `G-RMWRDMJE6F` est repris dans la configuration de build à appliquer après accord. [Commande Docker et variable GitHub Actions](ACQ-006-GA4.md#réglages-et-activation).
+- 29 novembre 2026 — Propriété GA4 créée par le propriétaire. L’identifiant `G-RMWRDMJE6F` est prévu pour `GA_MEASUREMENT_ID` dans Docker Compose après accord. Le conteneur régénère la configuration JSON à chaque démarrage, sans reconstruction de l’image. [Configuration Docker Compose](ACQ-006-GA4.md#réglages-et-activation).
 - **Mise en service en attente** — Statut des anciennes tables et données à confirmer par le propriétaire. Aucun accès à la base de production. La validation du flux réel et des mentions FR/EN ainsi que l’accord du propriétaire restent nécessaires avant activation.
 
 ### ACQ-005.3 — Tableau de bord administrateur
