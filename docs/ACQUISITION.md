@@ -57,7 +57,7 @@ Après déploiement de la PR #315, le propriétaire constate qu'un joueur connec
 - Branche dédiée, PR, compte rendu des tests et limites. Aucun déploiement ni fusion sans accord. ACQ-003 à ACQ-005 hors périmètre.
 
 ### ACQ-003 — Landing pages thématiques
-Statut : IMPLÉMENTÉ — PR #317 fusionnée ; validation visuelle refusée, correction ACQ-003.1.
+Statut : TERMINÉ — PR #317 fusionnée, validation visuelle finale acquise après ACQ-003.1.
 
 | FR | EN | Angle éditorial |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Statut : IMPLÉMENTÉ — PR #317 fusionnée ; validation visuelle refusée, cor
 - Branche dédiée et PR ; aucune fusion ni déploiement sans accord. ACQ-004 et ACQ-005 hors périmètre.
 
 ### ACQ-003.1 — Refonte visuelle et éditoriale des landing pages
-Statut : EN REVUE — refonte et complément sur `codex/acq-003-1` (PR #318), validation visuelle finale en attente.
+Statut : TERMINÉ — validation visuelle finale par le propriétaire et PR #318 fusionnée (fbbd6ea94ea440281c52d1d953b73b254080ae45). Les directives historiques ci-dessous ne constituent plus des demandes ouvertes.
 
 Le propriétaire a constaté sur les pages déployées un hero trop haut avec vide après le CTA, une rupture de couleur de fond, un début de section masqué, des compositions répétitives image/texte, des paysages réutilisés sans rapport avec les mécaniques et des textes trop courts. ACQ-003 est techniquement réalisée mais sa qualité visuelle n'est pas acceptée. Ne pas se limiter à ajuster les marges ou remplacer les images.
 
@@ -98,7 +98,7 @@ Le propriétaire a constaté sur les pages déployées un hero trop haut avec vi
 - Branche dédiée depuis main si PR #317 fusionnée, sinon poursuivre sa branche/PR en intégrant la présente demande. Aucun déploiement ni fusion sans accord. ACQ-004/005 hors périmètre.
 
 ### ACQ-003.1 — Complément de revue visuelle
-Statut : VALIDÉ — corrections ciblées après revue des captures de la PR #318. Ces directives priment sur les orientations précédentes en cas de contradiction.
+Statut : TERMINÉ — complément historique, inclus dans la validation finale de la PR #318.
 
 - Missions : remplacer le diagramme horizontal par un parcours vertical immersif, ligne centrale progressive au scroll, étapes alternées gauche/droite sur desktop, ligne à gauche et contenu à droite sur mobile. Représenter le combat initial, le colporteur, le carrefour avec véritable bifurcation courte/longue, les rencontres et le boss selon les règles existantes. Intégrer les explications de ressources et risques aux étapes plutôt que les répéter ailleurs. Exploiter les vrais visuels, cartes, objets et aperçus de combat, fond topographique discret. Animation légère au scroll (fondu/déplacement, progression de ligne), contenu intégral visible sans JS et en mouvement réduit ; aucun scroll forcé.
 - Multijoueur : priorité au PvE coopératif (environ 70 % de la page), dès le H1, hero et accroches FR/EN. Montrer la préparation à deux, les decks et le déroulement réel des missions coopératives. Utiliser les véritables interfaces/visuels de combat coopératif et PvP, via captures optimisées ou composants de présentation fidèles avec données fictives ; remplacer le faux visuel VS et éviter les interfaces inventées. PvP asynchrone et prestige en sections secondaires. Ne pas promettre de mécaniques non disponibles.
@@ -107,12 +107,19 @@ Statut : VALIDÉ — corrections ciblées après revue des captures de la PR #31
 - Préserver les acquis SEO, CTA, responsive, accessibilité, performances et contenu bilingue. Refaire les captures pleine page desktop/mobile des quatre thèmes, vérifier FR/EN et les résolutions déjà exigées, relancer les contrôles pertinents et documenter les résultats. Pas de refonte générale ni ACQ-004/005. Si PR #318 ouverte, poursuivre sa branche et intégrer ce complément depuis main en conservant son suivi ; sinon nouvelle branche depuis main. Aucune fusion ni déploiement sans accord.
 
 ### ACQ-004 — Catalogue public
-Statut : PROPOSITION.
-Évaluer des pages de cartes indexables alimentées par le catalogue existant, sans exposer de données privées.
+Statut : DIFFÉRÉ — après ACQ-005.
+La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, CardDisplay, catalogue /api/cards) offre déjà les briques nécessaires. La route /collection reste privée et nécessite un personnage. À terme, évaluer un catalogue public FR/EN en lecture seule et éventuellement des fiches de cartes indexables, en réutilisant les composants et définitions existants, sans exposer les possessions, decks ou ressources ni dupliquer la collection. Aucun développement ACQ-004 à ce stade.
 
 ### ACQ-005 — Acquisition et mesure
-Statut : PROPOSITION.
-UTM, mesure visiteurs/invités/inscrits, activation, rétention, partage de cartes/decks, liens d'invitation coopératifs. Respecter la confidentialité et les exigences de consentement applicables.
+Statut : VALIDÉ — priorité immédiate avant ACQ-004.
+
+**ACQ-005.1 — Mesure de l’acquisition et des conversions (premier lot)**
+- Auditer les statistiques/admin existantes, événements backend et parcours réel. Comparer mesure interne agrégée et solution externe ; privilégier une solution légère compatible avec l’hébergement actuel. Ne pas activer de prestataire, traceur externe ou nouvelle collecte persistante avant validation de l’approche.
+- Définir un funnel : visites des pages publiques FR/EN, clic CTA invité/inscription, création effective d’un compte invité ou permanent, création de personnage, première mission lancée puis terminée, conversion invité en compte permanent. Distinguer clic, succès et reprise de session ; dédupliquer côté serveur si possible, exclure tests/admin/bots identifiables. Définir rétention J1/J7 si les données le permettent, sans inventer de métriques historiques.
+- Attribution : page d’entrée, langue, provenance réduite au domaine, paramètres UTM autorisés et bornés, catégories direct/organique/référent/campagne lorsque déterminables. Aucun email, nom, IP brute à des fins analytics, empreinte navigateur, identifiant publicitaire ou URL complète susceptible de contenir des secrets. Ne pas prétendre mesurer des visiteurs uniques si la méthode ne le permet pas.
+- Proposer un tableau de bord admin simple : périodes, sources, landing pages, volumes et taux avec dénominateurs explicites, activation et conversion invité. Accès admin uniquement, agrégats, durées de conservation et purge documentées. Vérifier les exigences de confidentialité/consentement applicables ; aucun contournement du consentement, aucun impact sur le gameplay ou les CTA.
+- Première intervention Codex : audit et proposition concrète, schéma d’événements, stratégie consentement/attribution, stockage, conservation, coûts et tests. Soumettre à validation avant ajout de collecte ou choix d’un outil. Partage de cartes/decks, invitations coopératives et ACQ-004 hors périmètre.
+- Branche dédiée depuis main ; documenter résultats et limites. Aucun déploiement ni fusion sans accord.
 
 ## Contraintes transversales
 Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobile et desktop, routes existantes. Ne pas changer le gameplay ni activer la monétisation. Éviter les dépendances et refactorings disproportionnés. Implémentations sur branche dédiée avec PR et tests ; ne pas fusionner ni déployer sans accord.
@@ -189,3 +196,5 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - 29 novembre 2026 — ACQ-003.1 validée par le propriétaire après revue des captures des landing pages. La fiche personnage personnalisable existante doit être exploitée pour la page RPG. Priorité à la qualité visuelle avant les prochaines demandes d'acquisition.
 
 - 29 novembre 2026 — Revue des captures ACQ-003.1 : corrections ciblées validées (timeline verticale, priorité coopération et vrais combats, fiche RPG sans rectangle incliné, villages et combo). Validation visuelle finale en attente.
+
+- 29 novembre 2026 — Validation graphique finale par le propriétaire ; PR #318 fusionnée (vérifiée via GitHub). ACQ-003/003.1 clôturées. ACQ-005 priorisée, ACQ-004 différée ; réutilisation future de la collection existante. Le premier lot ACQ-005 commence par l’audit et la proposition de mesure, sans nouvelle collecte avant validation de l’approche.
