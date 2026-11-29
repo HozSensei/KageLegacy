@@ -1,5 +1,5 @@
 import { query } from '../config/database.js';
-import { deleteUserAccount } from './accountDeletionService.js';
+import { deleteExpiredGuest } from './accountDeletionService.js';
 
 const DEFAULT_BATCH_SIZE = 50;
 
@@ -35,10 +35,10 @@ export async function purgeExpiredGuestAccounts({ batchSize = DEFAULT_BATCH_SIZE
 
   let batch = await findExpiredGuestUsers(batchSize);
   while (batch.length) {
+    const errorsBeforeBatch = failed.length;
     for (const user of batch) {
       try {
-        await deleteUserAccount(user, {});
-        deleted.push(user.id);
+        if (await deleteExpiredGuest(user.id)) deleted.push(user.id);
       } catch (error) {
         failed.push({
           userId: user.id,
@@ -48,7 +48,7 @@ export async function purgeExpiredGuestAccounts({ batchSize = DEFAULT_BATCH_SIZE
       }
     }
 
-    if (batch.length < batchSize) break;
+    if (batch.length < batchSize || failed.length > errorsBeforeBatch) break;
     batch = await findExpiredGuestUsers(batchSize);
   }
 

@@ -1,3 +1,4 @@
+import { finishAnalytics, startAnalyticsPurge } from './services/acquisitionAnalytics.js';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -15,12 +16,16 @@ const server = app.listen(PORT, () => {
   if (isSchedulerEnabled()) {
     startScheduler();
   }
+  startAnalyticsPurge();
 });
 
 function shutdown(signal) {
   console.log(`\n${signal} — arrêt en cours…`);
   stopScheduler();
-  server.close(() => process.exit(0));
+  server.close(async () => {
+    await finishAnalytics();
+    process.exit(0);
+  });
 }
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));

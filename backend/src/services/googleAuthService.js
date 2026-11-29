@@ -197,7 +197,7 @@ export async function verifyGoogleIdToken(idToken) {
  */
 export async function authenticateWithGoogle(
   { idToken, language = 'fr' },
-  { currentUser = null } = {},
+  { currentUser = null, onOutcome = () => {} } = {},
 ) {
   const google = await verifyGoogleIdToken(idToken);
 
@@ -205,6 +205,7 @@ export async function authenticateWithGoogle(
   if (linkedUserId) {
     const linked = await findUserById(linkedUserId);
     if (!linked) throw httpError(500, 'Compte Google orphelin.');
+    onOutcome('session_resumed');
     return linked;
   }
 
@@ -214,16 +215,21 @@ export async function authenticateWithGoogle(
       throw httpError(409, 'Compte invité en conflit — reconnectez-vous.');
     }
     await linkOAuthAccount(byEmail.id, google.providerUserId, google.email);
+    onOutcome('session_resumed');
     return findUserById(byEmail.id);
   }
 
   if (currentUser?.is_guest) {
-    return convertGuestWithGoogle(currentUser.id, google);
+    const user = await convertGuestWithGoogle(currentUser.id, google);
+    onOutcome('guest_converted');
+    return user;
   }
 
-  return registerGoogleUser({
+  const user = await registerGoogleUser({
     email: google.email,
     providerUserId: google.providerUserId,
     language,
   });
+  onOutcome('permanent_created');
+  return user;
 }

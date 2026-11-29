@@ -1,4 +1,19 @@
 {
+  "audience": {
+    "details": "En savoir plus",
+    "title": "Mesure d'audience",
+    "description": "Nous utilisons des cookies et collectons des données à des fins statistiques afin de mieux comprendre l'utilisation de Kagekuni et d'améliorer votre expérience. Acceptez-vous cette collecte ?",
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "withdraw": "Retirer mon accord",
+    "close": "Fermer",
+    "preferences": "Préférences de confidentialité",
+    "error": "Le choix n’a pas pu être confirmé. Réessayez.",
+    "pending": "La collecte est arrêtée dans ce navigateur. Le serveur n’a pas encore confirmé le retrait. Nous réessaierons à la reconnexion.",
+    "retry": "Réessayer le retrait",
+    "unavailable": "La mesure d’audience est actuellement indisponible.",
+    "policyAnchor": "cookies-et-stockage-local"
+  },
   "app": {
     "name": "Kagekuni"
   },

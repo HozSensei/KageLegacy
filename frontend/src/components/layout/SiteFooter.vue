@@ -1,7 +1,8 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { privacyPreferences } from '../../utils/privacyPreferences.js';
 import BrandMark from '../ui/BrandMark.vue';
 import { publicPath, themeKinds, themeLabels } from '../../publicPages.js';
 import { useAuthStore } from '../../stores/auth';
@@ -18,6 +19,7 @@ defineProps({
 });
 
 const { t, locale } = useI18n();
+const openPrivacy = inject(privacyPreferences, null);
 const auth = useAuthStore();
 const route = useRoute();
 const year = new Date().getFullYear();
@@ -91,6 +93,12 @@ const accountNote = computed(() => {
       <nav class="site-footer__legal-links" :aria-label="t('footer.legal')">
         <router-link to="/legal">{{ t('footer.legalShort') }}</router-link>
         <router-link :to="`/legal#${privacyHash}`">{{ t('footer.privacy') }}</router-link>
+        <a :href="`/legal#${privacyHash}`" @click="event => {
+          if (openPrivacy) {
+            event.preventDefault();
+            openPrivacy(event.currentTarget);
+          }
+        }">{{ t('audience.preferences') }}</a>
         <router-link :to="publicPath('rules', locale)">{{ t('rules.link') }}</router-link>
       </nav>
     </div>
