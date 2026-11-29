@@ -1,6 +1,8 @@
-# Interface de consentement ACQ-005.2
+# Consentement ACQ-005.2
 
-Captures Chromium sur le serveur local avec une base MySQL isolée. Le panneau est présenté avant tout choix.
+Captures Chromium sur une base MySQL isolée avant tout choix.
 
-- [Accueil français, bureau 1 440 × 900](fr-desktop.jpg)
-- [Accueil anglais, mobile 390 × 844](en-mobile.jpg)
+| | Bureau 1 440 × 900 | Mobile 390 × 844 |
+| --- | --- | --- |
+| Français | [Bureau](fr-desktop.jpg) | [Mobile](fr-mobile.jpg) |
+| English | [Desktop](en-desktop.jpg) | [Mobile](en-mobile.jpg) |

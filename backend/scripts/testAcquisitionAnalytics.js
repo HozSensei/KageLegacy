@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { execFileSync } from 'node:child_process';
 import { OAuth2Client } from 'google-auth-library';
 import app from '../src/app.js';
-import pool, { query } from '../src/config/database.js';
+import pool, { getConnection, query } from '../src/config/database.js';
 import {
-  analyticsHealth, analyticsIdle, analyticsPool, purgeAnalytics, recordMilestone,
+  analyticsHealth, analyticsIdle, analyticsPool, analyticsRequestContext, grantConsent, purgeAnalytics, recordMilestone, recordPublic,
 } from '../src/services/acquisitionAnalytics.js';
+
+import { deleteExpiredGuest, deleteUserAccount } from '../src/services/accountDeletionService.js';
 
 if (process.env.NODE_ENV === 'production' || !/^kage_acq_[a-z0-9_]+_e2e$|^kage_acq_e2e$/.test(process.env.DB_NAME ?? '')) {
   throw new Error('Use a dedicated kage_acq_*_e2e database.');
@@ -38,11 +41,13 @@ function getCookie(res, name) {
 
 async function events() {
   await analyticsIdle();
-  return query('SELECT event_type, outcome FROM analytics_event ORDER BY occurred_at');
+  return query(`SELECT event_type, NULL AS outcome, occurred_at FROM acq_public_event
+    UNION ALL SELECT event_type, outcome, occurred_at FROM acq_business_event ORDER BY occurred_at`);
 }
 
 try {
-  await query('DELETE FROM analytics_consent');
+  await query('DELETE FROM acq_account');
+  await query('DELETE FROM acq_browser');
   const view = {
     id: randomUUID(), type: 'public_page_view', page: '/en/',
     domain: 'google.com', utm_source: 'newsletter', utm_medium: 'email', utm_campaign: 'launch',
@@ -65,7 +70,7 @@ try {
   const duplicates = await Promise.all(Array.from({ length: 4 }, () => request(prefix + '/event', view, grant)));
   assert.ok(duplicates.every(res => res.status === 204));
   assert.equal((await events()).length, 1);
-  const [entry] = await query('SELECT landing, language, source, utm_campaign FROM analytics_consent');
+  const [entry] = await query('SELECT landing, language, source, utm_campaign FROM acq_journey');
   assert.deepEqual({ ...entry }, { landing: '/en/', language: 'en', source: 'campaign', utm_campaign: 'launch' });
 
   const invalid = await request('/api/auth/register', { email: 'invalid' }, grant);
@@ -75,8 +80,8 @@ try {
   assert.equal(guest.status, 201, await guest.clone().text());
   const guestId = (await guest.json()).user.id;
   await analyticsIdle();
-  const [accountAttribution] = await query('SELECT account_attributed FROM analytics_consent WHERE owner_id = ?', [guestId]);
-  assert.equal(accountAttribution.account_attributed, 1);
+  const [accountAttribution] = await query('SELECT HEX(initial_journey) AS initial_journey FROM acq_account WHERE owner_id = ?', [guestId]);
+  assert.ok(accountAttribution.initial_journey);
   savedUsers.push(guestId);
   const session = getCookie(guest, 'kage_session');
   const cookies = `${grant}; ${session}`;
@@ -91,7 +96,8 @@ try {
 
   const character = await request('/api/player/create', { name: 'Test Shinobi' }, cookies);
   assert.equal(character.status, 201, await character.clone().text());
-  recordMilestone(guestId, 'character_created');
+  analyticsRequestContext({ user: { id: guestId }, headers: { cookie: cookies } }, null, () =>
+    recordMilestone(guestId, 'character_created'));
   const [mission] = await query("SELECT id FROM mission_definitions WHERE `rank` = 'D' LIMIT 1");
   assert.ok(mission);
   const started = await request(`/api/missions/${mission.id}/start`, {}, cookies);
@@ -102,11 +108,14 @@ try {
   const { combat } = await enter.json();
   assert.ok(combat?.id);
 
-  recordMilestone(guestId, 'first_mission_started', { runId: 'second', mode: 'solo' });
-  recordMilestone(guestId, 'first_mission_finished', { runId: 'second', outcome: 'victory' });
+  analyticsRequestContext({ user: { id: guestId }, headers: { cookie: cookies } }, null, () => {
+    recordMilestone(guestId, 'first_mission_started', { runId: 'second', mode: 'solo' });
+    recordMilestone(guestId, 'first_mission_finished', { runId: 'second', outcome: 'victory' });
+  });
   const forfeited = await request(`/api/combat/${combat.id}/forfeit`, {}, cookies);
   assert.equal(forfeited.status, 200, await forfeited.clone().text());
-  recordMilestone(guestId, 'first_mission_finished', { runId: firstRunId, outcome: 'defeat' });
+  analyticsRequestContext({ user: { id: guestId }, headers: { cookie: cookies } }, null, () =>
+    recordMilestone(guestId, 'first_mission_finished', { runId: firstRunId, outcome: 'defeat' }));
   const tracked = await events();
   assert.deepEqual(tracked.map(row => row.event_type), [
     'public_page_view', 'guest_created', 'session_resumed', 'guest_converted',
@@ -114,14 +123,51 @@ try {
   ]);
   assert.equal(tracked.at(-1).outcome, 'defeat');
 
+  await query('UPDATE acq_journey SET started_at = UTC_TIMESTAMP() - INTERVAL 3 DAY, last_seen_at = UTC_TIMESTAMP()');
+  const returnView = { id: randomUUID(), type: 'public_page_view', page: '/fr/' };
+  assert.equal((await request(prefix + '/event', returnView, cookies)).status, 204);
+  assert.equal((await request(prefix + '/event', returnView, cookies)).status, 204);
+  assert.equal((await query('SELECT COUNT(*) AS count FROM acq_journey'))[0].count, 2);
+  await query('UPDATE acq_journey SET last_seen_at = UTC_TIMESTAMP() - INTERVAL 31 MINUTE');
+  await request(prefix + '/event', { ...returnView, id: randomUUID() }, cookies);
+  assert.equal((await query('SELECT COUNT(*) AS count FROM acq_journey'))[0].count, 3);
+
+  const secondGrant = getCookie(await request(prefix + '/consent', { granted: true }, session), 'kage_audience_v1');
+  const secondCookies = `${session}; ${secondGrant}`;
+  await request(prefix + '/event', { ...returnView, id: randomUUID() }, secondCookies);
+  assert.equal((await request('/api/auth/login', { username: email, password }, secondCookies)).status, 200);
+  await analyticsIdle();
+  const [revisited] = await query('SELECT HEX(initial_journey) AS initial_journey FROM acq_account WHERE owner_id = ?', [guestId]);
+  assert.equal(revisited.initial_journey, accountAttribution.initial_journey);
+  assert.equal((await query('SELECT COUNT(*) AS count FROM acq_browser WHERE owner_id = ?', [guestId]))[0].count, 2);
+  assert.equal((await events()).filter(row => row.event_type === 'guest_created').length, 1);
+  assert.equal((await events()).filter(row => row.event_type === 'session_resumed').length, 1);
+
+  // A pending withdrawal can coexist with an unreachable privacy endpoint.
+  await query('RENAME TABLE acq_cohort_cursor TO acq_cohort_cursor_unavailable');
+  try {
+    assert.equal((await request(prefix + '/consent', { granted: false }, secondCookies)).status, 503);
+    const countBefore = (await events()).length;
+    await request(prefix + '/event', { ...returnView, id: randomUUID() }, secondCookies, {
+      'x-kage-audience-declined': '1',
+    });
+    const pendingMission = await request(`/api/missions/${mission.id}/start`, {},
+      `${secondCookies}; kage_audience_declined=1`);
+    assert.equal(pendingMission.status, 201, await pendingMission.clone().text());
+    const pendingRun = (await pendingMission.json()).run.id;
+    await request(`/api/missions/runs/${pendingRun}/abandon`, {}, secondCookies);
+    assert.equal((await events()).length, countBefore);
+  } finally {
+    await query('RENAME TABLE acq_cohort_cursor_unavailable TO acq_cohort_cursor');
+  }
   assert.equal((await request(prefix + '/consent', { granted: false }, session)).status, 204);
-  recordMilestone(guestId, 'character_created');
+  assert.equal((await request(prefix + '/consent', { granted: false }, session)).status, 204);
   assert.equal((await events()).length, 0);
   assert.equal((await (await request(prefix + '/status', null, grant)).json()).granted, false);
 
   const expired = getCookie(await request(prefix + '/consent', { granted: true }), 'kage_audience_v1');
   await request(prefix + '/event', { ...view, id: randomUUID() }, expired);
-  await query('UPDATE analytics_consent SET granted_at = UTC_TIMESTAMP() - INTERVAL 31 DAY');
+  await query('UPDATE acq_browser SET granted_at = UTC_TIMESTAMP() - INTERVAL 31 DAY');
   await purgeAnalytics();
   assert.equal((await events()).length, 0);
 
@@ -185,7 +231,7 @@ try {
   }
 
   const failureGrant = getCookie(await request(prefix + '/consent', { granted: true }), 'kage_audience_v1');
-  await query('RENAME TABLE analytics_event TO analytics_event_test_unavailable');
+  await query('RENAME TABLE acq_business_event TO acq_business_event_test_unavailable');
   try {
     const success = await request('/api/auth/guest', { language: 'en' }, failureGrant);
     assert.equal(success.status, 201, await success.clone().text());
@@ -193,15 +239,126 @@ try {
     await analyticsIdle();
     assert.equal(analyticsHealth().failed, 1);
   } finally {
-    await query('RENAME TABLE analytics_event_test_unavailable TO analytics_event');
+    await query('RENAME TABLE acq_business_event_test_unavailable TO acq_business_event');
   }
+  const [clock] = await query(
+    'SELECT DATE_FORMAT(UTC_DATE() - INTERVAL 8 DAY, "%Y-%m-%d") AS cohort',
+  );
+  await query('DELETE FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort]);
+  await query('DELETE FROM acq_guest_expiry_totals WHERE cohort_day = ?', [clock.cohort]);
+  await query('UPDATE acq_cohort_cursor SET sealed_through = UTC_DATE() - INTERVAL 9 DAY WHERE id = 1');
+  const fixtureIds = [];
+  for (let index = 0; index < 101; index++) {
+    const isGuest = index >= 10;
+    const user = await query(
+      `INSERT INTO users (username, is_guest, guest_expires_at, created_at)
+       VALUES (?, ?, IF(?, UTC_TIMESTAMP() - INTERVAL 1 DAY, NULL), ?)`,
+      [`acq-${randomUUID()}`, isGuest, isGuest, clock.cohort],
+    );
+    savedUsers.push(user.insertId);
+    fixtureIds.push(user.insertId);
+    await query(
+      `INSERT INTO acq_account (owner_id, first_observed_at, created_kind, cohort_day)
+       VALUES (?, ?, 'guest', ?)`, [user.insertId, clock.cohort, clock.cohort],
+    );
+    if (!isGuest) {
+      await query(
+        `INSERT INTO acq_business_event (owner_id, event_key, event_type, occurred_at)
+         VALUES (?, 'guest_converted', 'guest_converted', DATE_ADD(?, INTERVAL 1 DAY))`,
+        [user.insertId, clock.cohort],
+      );
+    }
+  }
+  const expiredGuest = { id: fixtureIds[10] };
+  const survivingConsent = await grantConsent(expiredGuest);
+  await recordPublic(survivingConsent, expiredGuest, { ...returnView, id: randomUUID() },
+    ['direct_or_unknown', null, null, null, null]);
+  await query(
+    `UPDATE acq_account SET initial_journey =
+      (SELECT id FROM acq_journey WHERE browser_hash = UNHEX(SHA2(?, 256))) WHERE owner_id = ?`,
+    [survivingConsent, expiredGuest.id],
+  );
+  // An explicit erasure before sealing must leave no individual contribution.
+  await deleteUserAccount({ id: fixtureIds[100], is_guest: true });
+  for (const id of fixtureIds.slice(10, 100)) {
+    assert.equal(await deleteExpiredGuest(id), true);
+    assert.equal(await deleteExpiredGuest(id), false);
+  }
+  assert.equal((await (await request(prefix + '/status', null, `kage_audience_v1=${survivingConsent}`)).json()).granted, true);
+  assert.equal((await query(
+    'SELECT COUNT(*) AS count FROM acq_journey WHERE browser_hash = UNHEX(SHA2(?, 256))',
+    [survivingConsent],
+  ))[0].count, 0);
+  const [assembled] = await query('SELECT expired_guests FROM acq_guest_expiry_totals WHERE cohort_day = ?', [clock.cohort]);
+  assert.equal(assembled.expired_guests, 90);
+  const smallDateSql = 'UTC_DATE() - INTERVAL 9 DAY';
+  await query('UPDATE acq_cohort_cursor SET sealed_through = UTC_DATE() - INTERVAL 10 DAY');
+  await query(`INSERT INTO acq_guest_expiry_totals SELECT ${smallDateSql}, 3`);
+  await query("INSERT INTO acq_guest_cohort VALUES (UTC_DATE() - INTERVAL 181 DAY, 100, 10)");
+  await Promise.all([purgeAnalytics(), purgeAnalytics()]);
+  assert.equal((await query(`SELECT * FROM acq_guest_cohort WHERE cohort_day = ${smallDateSql}`)).length, 0);
+  assert.equal((await query('SELECT * FROM acq_guest_cohort WHERE cohort_day <= UTC_DATE() - INTERVAL 180 DAY')).length, 0);
+  assert.deepEqual((await query('SELECT guests, converted FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort]))[0],
+    { guests: 100, converted: 10 });
+  assert.equal((await query('SELECT * FROM acq_guest_expiry_totals WHERE cohort_day = ?', [clock.cohort])).length, 0);
+  for (const id of fixtureIds.slice(0, 10)) await query('DELETE FROM users WHERE id = ?', [id]);
+  await purgeAnalytics();
+  assert.equal((await query('SELECT converted / guests AS rate FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort]))[0].rate, '0.1000');
+  await query('DELETE FROM acq_guest_cohort WHERE cohort_day = ?', [clock.cohort]);
+
+  // Capacity is bounded even while the first optional write is waiting on MySQL.
+  const activeGrant = getCookie(await request(prefix + '/consent', { granted: true }, session), 'kage_audience_v1');
+  const conn = await getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.execute('SELECT id FROM users WHERE id = ? FOR UPDATE', [guestId]);
+    const before = analyticsHealth();
+    analyticsRequestContext({ user: { id: guestId }, headers: { cookie: activeGrant } }, null, () => {
+      for (let i = 0; i < before.capacity + 3; i++) recordMilestone(guestId, 'character_created');
+    });
+    assert.equal(analyticsHealth().pending, before.capacity);
+    assert.equal(analyticsHealth().dropped, before.dropped + 3);
+    await conn.rollback();
+  } finally {
+    conn.release();
+  }
+  await analyticsIdle();
+  const connection = analyticsPool.getConnection;
+  const failedBefore = analyticsHealth().failed;
+  analyticsPool.getConnection = async () => { throw Object.assign(new Error('isolated fixture'), { code: 'ECONNREFUSED' }); };
+  try {
+    assert.equal((await request('/api/auth/login', { username: email, password }, `${session}; ${activeGrant}`)).status, 200);
+    await analyticsIdle();
+  } finally {
+    analyticsPool.getConnection = connection;
+  }
+  assert.equal(analyticsHealth().failed, failedBefore + 1);
+  const restarted = JSON.parse(execFileSync(process.execPath, [
+    '--input-type=module', '-e',
+    `import { analyticsHealth, analyticsIdle, analyticsPool, analyticsRequestContext, recordMilestone } from './src/services/acquisitionAnalytics.js';
+     const { FIXTURE_OWNER, FIXTURE_COOKIE } = process.env;
+     console.log(JSON.stringify(analyticsHealth()));
+     analyticsRequestContext({ user: { id: Number(FIXTURE_OWNER) }, headers: { cookie: FIXTURE_COOKIE } }, null,
+       () => recordMilestone(Number(FIXTURE_OWNER), 'character_created'));
+     await analyticsIdle();
+     await analyticsPool.end();`,
+  ], {
+    encoding: 'utf8', cwd: new URL('../', import.meta.url),
+    env: { ...process.env, FIXTURE_OWNER: String(guestId), FIXTURE_COOKIE: activeGrant },
+  }));
+  assert.equal(restarted.pending, 0);
+  assert.equal(restarted.dropped, 0);
+  assert.notEqual(restarted.processStartedAt, analyticsHealth().processStartedAt);
+  assert.equal((await query("SELECT COUNT(*) AS count FROM acq_business_event WHERE owner_id = ? AND event_key = 'character_created'", [guestId]))[0].count, 1);
+
   process.env.ACQUISITION_ANALYTICS_ENABLED = 'false';
   assert.equal((await (await request(prefix + '/status')).json()).enabled, false);
   assert.equal((await request(prefix + '/consent', { granted: true })).status, 403);
-  console.log('Acquisition analytics: consent, attribution, retries, auth, mission milestones, withdrawal, retention and isolation passed.');
+  console.log('Acquisition analytics: consent, multiple browsers and journeys, Google, mission milestones, 100/10 guest cohort, withdrawal, retention, queue and restart passed.');
 } finally {
   await analyticsIdle();
-  await query('DELETE FROM analytics_consent');
+  await query('DELETE FROM acq_account');
+  await query('DELETE FROM acq_browser');
   for (const id of savedUsers) await query('DELETE FROM users WHERE id = ?', [id]);
   await new Promise(resolve => server.close(resolve));
   await Promise.all([pool.end(), analyticsPool.end()]);

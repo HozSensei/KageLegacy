@@ -112,9 +112,9 @@ La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, C
 
 ### ACQ-005 — Acquisition et mesure
 
-- **ACQ-005.1 — Audit et architecture.** VALIDÉ par le propriétaire. [Audit et proposition, PR #319](https://github.com/HozSensei/KageLegacy/pull/319).
+- **ACQ-005.1 — Audit et architecture.** VALIDÉ par le propriétaire. [Audit et proposition](ACQ-005.1-AUDIT.md), PR #319 fusionnée.
 - **ACQ-005.2 — Collecte et instrumentation.** Implémentée, en revue. [Schéma, migration, consentement, tests et limites](ACQ-005.2-COLLECTE.md). Collecte désactivée par défaut.
-- **ACQ-005.3 — Tableau de bord administrateur.** À traiter séparément. Préparer les agrégats réellement anonymisés, la protection des petits effectifs et les dénominateurs.
+- **ACQ-005.3 — Tableau de bord administrateur.** À traiter séparément. Exploiter les cohortes invités anonymisées et étudier les agrégats complémentaires, leurs dénominateurs et la protection des petits effectifs.
 - **ACQ-005.4 — Validation globale avant activation en production.** À traiter séparément. Vérifier la confidentialité, les modalités de conservation, les parcours de bout en bout et les conditions d’activation. Accord explicite requis.
 
 ## Contraintes transversales
@@ -205,3 +205,5 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 ### ACQ-005.2 — Collecte et instrumentation
 
 - 29 novembre 2026 — Consentement et préférences FR/EN, attribution limitée et événements serveur, migration MySQL additive, purge et retrait. Validation sur base isolée. Les fichiers, résultats et limites sont décrits dans le [rapport d’implémentation](ACQ-005.2-COLLECTE.md), avec les [captures desktop et mobile](acq-005-2-captures/README.md). Collecte désactivée par défaut. En revue sur la branche `codex/acq-005-2`.
+
+- 29 novembre 2026 — **Revue technique de la PR #320.** Branche synchronisée avec `main` après fusion de la PR #319. Préférences accessibles depuis le pied de page et les paramètres du compte. Consentement par navigateur, parcours successifs, attribution initiale figée et retrait hors ligne prioritaire. La cohorte test de 100 invités reste à 10 % après 90 expirations. Migration rejouée sur MySQL isolé. [Schéma, garanties, tests et limites](ACQ-005.2-COLLECTE.md) · [Captures FR/EN](acq-005-2-captures/README.md). Collecte désactivée en production.

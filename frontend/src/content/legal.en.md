@@ -72,7 +72,11 @@ The service uses notably:
 
 These are required for operation or convenience. No third-party ad network is integrated in the client as of this page’s writing.
 
-When internal audience measurement is available, you can choose to accept or decline. After acceptance, Kagekuni sets its own measurement cookie for up to 30 days. We use the entry page and language, limited referral information, recognised campaigns, clicks and successful game milestones to improve onboarding. Events and the information used to link them are retained for up to 30 days. Your choice does not affect game access. Measurement preferences let you withdraw consent and request deletion of the associated journey.
+When audience measurement is available, you can accept or decline it. After acceptance, a Kagekuni cookie enables measurement in that browser for up to 30 days. We measure visits, language and limited referral data, recognised campaigns, clicks, and completed game milestones. We use these data to improve onboarding and the game experience. This collection uses no external audience measurement provider.
+
+Data linked to your browser or account are kept for up to 30 days. Overall guest conversion statistics, aggregated without identifiers and protected against revealing small groups, are kept for up to 180 days.
+
+Use **Privacy preferences** in the footer or account settings to withdraw consent. Withdrawal linked to an account applies to its associated browsers and deletes measurement data that can still identify you. When offline, this browser stops sending data as soon as you withdraw. The server must confirm the withdrawal before applying it to other browsers and deleting the data. The local preference allows this browser to retry when you reconnect. Declining or withdrawing does not restrict access to the game.
 
 ## 7. Payments
 

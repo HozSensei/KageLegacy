@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../../stores/auth';
 import { writeStoredLocale } from '../../utils/localeStorage.js';
+import { privacyPreferences } from '../../utils/privacyPreferences.js';
 import SlidePanel from './SlidePanel.vue';
 
 import AppIcon from '../ui/AppIcon.vue';
@@ -17,6 +18,8 @@ const { t, locale } = useI18n();
 const auth = useAuthStore();
 
 const open = ref(false);
+const settingsButton = ref(null);
+const openPrivacy = inject(privacyPreferences, null);
 const section = ref(null);
 
 const currentPassword = ref('');
@@ -139,6 +142,7 @@ function handleConvert() {
       class="btn-icon"
       :aria-label="t('profile.menu')"
       :aria-expanded="open"
+      ref="settingsButton"
       data-testid="profile-menu-button"
       @click="toggle"
     >
@@ -202,6 +206,10 @@ function handleConvert() {
       </div>
 
       <div class="profile-menu__rows">
+        <button v-if="openPrivacy" type="button" class="profile-menu__row" @click="() => {
+          close();
+          openPrivacy(settingsButton);
+        }">{{ t('audience.preferences') }}</button>
         <button
           type="button"
           class="profile-menu__row"

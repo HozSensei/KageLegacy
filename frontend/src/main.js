@@ -7,14 +7,21 @@ import { initTheme } from './composables/useTheme.js'
 import { pageMetadata } from './publicPages.js'
 import { useAuthStore } from './stores/auth.js'
 import { writeStoredLocale } from './utils/localeStorage.js'
+import { audienceDeclined } from './utils/privacyPreferences.js'
 import './style.css'
 
 const nativeFetch = window.fetch.bind(window)
-window.fetch = (input, init = {}) =>
-  nativeFetch(input, {
-    credentials: 'include',
-    ...init,
-  })
+window.fetch = (input, init = {}) => {
+  if (audienceDeclined()) {
+    const url = new URL(input instanceof Request ? input.url : input, window.location.href)
+    if (url.origin === window.location.origin && url.pathname.startsWith('/api/')) {
+      const headers = new Headers(init.headers ?? (input instanceof Request ? input.headers : undefined))
+      headers.set('X-Kage-Audience-Declined', '1')
+      return nativeFetch(input, { credentials: 'include', ...init, headers })
+    }
+  }
+  return nativeFetch(input, { credentials: 'include', ...init })
+}
 
 const mountPoint = document.getElementById('app')
 const prerendered = mountPoint.hasChildNodes()

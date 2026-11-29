@@ -72,7 +72,11 @@ Le service utilise notamment :
 
 Ces éléments sont nécessaires au fonctionnement ou à votre confort d’utilisation. Aucun réseau publicitaire tiers n’est intégré dans le client à la date de rédaction de cette page.
 
-Lorsque la mesure d’audience interne est disponible, vous pouvez l’accepter ou la refuser. Après acceptation, un cookie de mesure propre à Kagekuni dure au plus 30 jours. Nous utilisons la page et la langue d’entrée, une provenance réduite, les campagnes reconnues, les clics et les étapes réussies du parcours de jeu pour améliorer l’accueil. Les événements et les données permettant de les relier sont conservés au plus 30 jours. L’accès au jeu est identique quel que soit votre choix. Les préférences de mesure permettent de retirer votre accord et de demander la suppression du parcours associé.
+Lorsque la mesure d’audience est disponible, vous pouvez l’accepter ou la refuser. Après acceptation, un cookie propre à Kagekuni autorise la mesure dans ce navigateur pendant 30 jours au maximum. Nous mesurons les visites, la langue et la provenance réduite, les campagnes reconnues, les clics et les étapes réussies du parcours de jeu. Ces données servent à améliorer l’accueil et l’expérience. Aucun prestataire externe de mesure n’intervient dans cette collecte.
+
+Les données liées à votre navigateur ou à votre compte sont conservées jusqu’à 30 jours. Des statistiques globales de conversion des invités, agrégées sans identifiant et protégées contre les faibles effectifs, sont conservées jusqu’à 180 jours.
+
+Les **Préférences de confidentialité** du pied de page et des paramètres du compte permettent de retirer votre accord. Le retrait lié à un compte s’applique à ses navigateurs associés et efface les données de mesure encore identifiables. Hors ligne, l’envoi s’arrête dans le navigateur dès votre choix. Une confirmation du serveur reste nécessaire pour appliquer le retrait aux autres navigateurs et effacer les données. La préférence locale permet de réessayer à la reconnexion. Le refus et le retrait laissent le jeu accessible.
 
 ## 7. Paiements
 

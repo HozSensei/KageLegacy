@@ -2,7 +2,7 @@ import express from 'express';
 import { z } from 'zod';
 import {
   analyticsEnabled, analyticsPurgeEnabled, consentCookie, consentStatus, excludedAccount, excludedRequest,
-  grantConsent, hasAccountConsent, readConsentToken, recordPublic, revokeConsent,
+  grantConsent, hasAccountConsent, locallyDeclined, readConsentToken, recordAnalyticsRequestError, recordPublic, revokeConsent,
 } from '../services/acquisitionAnalytics.js';
 
 const router = express.Router();
@@ -68,24 +68,32 @@ router.get('/status', async (req, res) => {
   const enabled = analyticsEnabled() && !excludedRequest(req) && !excludedAccount(req.user);
   const token = readConsentToken(req);
   try {
-    const granted = enabled && await consentStatus(token, req.user);
-    const accountConsent = analyticsPurgeEnabled() && !token && await hasAccountConsent(req.user?.id);
+    const granted = enabled && !locallyDeclined(req) && await consentStatus(token, req.user);
+    const accountConsent = analyticsPurgeEnabled() && !granted && await hasAccountConsent(req.user?.id);
     res.json({
       enabled, granted, canWithdraw: Boolean(token || accountConsent),
       ...(enabled && configuration()),
     });
   } catch {
+    recordAnalyticsRequestError();
     res.sendStatus(503);
   }
 });
 
 router.post('/consent', async (req, res) => {
   try {
-    const choice = z.object({ granted: z.boolean() }).strict().safeParse(req.body);
+    const choice = z.object({
+      granted: z.boolean(),
+      scope: z.string().regex(/^(browser|[1-9][0-9]{0,9})$/).optional(),
+    }).strict().safeParse(req.body);
     if (!choice.success) return res.sendStatus(400);
     const token = readConsentToken(req);
     if (!choice.data.granted) {
-      await revokeConsent(token, req.user?.id);
+      const scope = choice.data.scope;
+      const confirmed = await revokeConsent(
+        token, scope === 'browser' ? null : req.user?.id, scope && scope !== 'browser' ? Number(scope) : null,
+      );
+      if (!confirmed) return res.sendStatus(409);
       res.clearCookie(consentCookie, cookieOptions());
       return res.sendStatus(204);
     }
@@ -99,12 +107,13 @@ router.post('/consent', async (req, res) => {
     }
     return res.sendStatus(204);
   } catch {
+    recordAnalyticsRequestError();
     return res.sendStatus(503);
   }
 });
 
 router.post('/event', async (req, res) => {
-  if (!analyticsEnabled() || excludedRequest(req) || excludedAccount(req.user)) {
+  if (locallyDeclined(req) || !analyticsEnabled() || excludedRequest(req) || excludedAccount(req.user)) {
     return res.sendStatus(204);
   }
   const result = publicEvent.safeParse(req.body);
@@ -113,6 +122,7 @@ router.post('/event', async (req, res) => {
     await recordPublic(readConsentToken(req), req.user, result.data, attribution(result.data));
     return res.sendStatus(204);
   } catch {
+    recordAnalyticsRequestError();
     return res.sendStatus(503);
   }
 });

@@ -583,6 +583,15 @@ async function withAllyPublicProfile(serialized) {
   }
 }
 
+function observeCoopAnalytics(row, userId) {
+  const runId = row.id;
+  const observedAt = row.created_at;
+  recordMilestone(userId, 'first_mission_started', { runId, mode: 'coop', observedAt });
+  if (row.state === 'victory' || row.state === 'defeat') {
+    recordMilestone(userId, 'first_mission_finished', { runId, outcome: row.state, observedAt });
+  }
+}
+
 export async function getActiveCoopRun(userId) {
   const rows = await query(
     `SELECT * FROM coop_mission_runs
@@ -591,11 +600,13 @@ export async function getActiveCoopRun(userId) {
     [userId, userId],
   );
   if (!rows[0]) return null;
+  observeCoopAnalytics(rows[0], userId);
   return withAllyPublicProfile(serializeRun(rows[0], userId));
 }
 
 export async function getCoopRun(userId, runId) {
   const row = await loadRunForUser(runId, userId);
+  observeCoopAnalytics(row, userId);
   let mission = null;
   try {
     mission = await getMission(row.mission_id);
@@ -741,9 +752,7 @@ export async function startCoopMissionFromRoom(userId, roomId) {
   );
 
   await markRoomClosed(roomId);
-  for (const participant of [room.host_id, room.guest_id]) {
-    recordMilestone(participant, 'first_mission_started', { runId: id, mode: 'coop' });
-  }
+  recordMilestone(userId, 'first_mission_started', { runId: id, mode: 'coop' });
   return getCoopRun(userId, id);
 }
 

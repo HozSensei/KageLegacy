@@ -1,3 +1,4 @@
+import { analyticsRequestContext } from './services/acquisitionAnalytics.js';
 import acquisitionAnalyticsRouter from './routes/acquisitionAnalytics.js';
 import express from 'express';
 import cors from 'cors';
@@ -60,6 +61,7 @@ app.use(
 
 app.use(express.json());
 app.use(attachUser);
+app.use(analyticsRequestContext);
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
