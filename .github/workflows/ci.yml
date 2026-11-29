@@ -51,6 +51,44 @@ jobs:
       - name: Build production image
         run: docker build --target production --tag kage-legacy:ci .
 
+      - name: Verify acquisition migrations in the production image
+        run: |
+          set -euo pipefail
+          trap 'docker rm -fv kage-acq-app-ci kage-acq-db-ci >/dev/null 2>&1 || true; docker network rm kage-acq-ci >/dev/null 2>&1 || true' EXIT
+          docker network create kage-acq-ci
+          docker run -d --name kage-acq-db-ci --network kage-acq-ci \
+            -e MYSQL_ROOT_PASSWORD=fixture-root -e MYSQL_DATABASE=kage_acq_ci \
+            -e MYSQL_USER=fixture -e MYSQL_PASSWORD=fixture-password mysql:8.0
+          docker run -d --name kage-acq-app-ci --network kage-acq-ci -p 127.0.0.1:31880:80 \
+            -e DB_HOST=kage-acq-db-ci -e DB_NAME=kage_acq_ci -e DB_USER=fixture -e DB_PASSWORD=fixture-password \
+            -e ENABLE_SCHEDULER=false -e PAIEMENT_ENABLE=false kage-legacy:ci
+
+          base=http://127.0.0.1:31880
+          wait_for_app() {
+            curl --fail --silent --show-error --retry 35 --retry-delay 2 --retry-all-errors --max-time 3 "$base/api/health"
+          }
+          check_disabled() {
+            curl -fsS "$base/api/acquisition-analytics/status" | python3 -c 'import json, sys; assert json.load(sys.stdin)["enabled"] is False'
+          }
+          user_count() {
+            docker exec kage-acq-db-ci mysql -ufixture -pfixture-password kage_acq_ci -Nse 'SELECT COUNT(*) FROM users'
+          }
+
+          wait_for_app
+          check_disabled
+          curl -fsS -o /dev/null -H 'Content-Type: application/json' -d '{"language":"en"}' "$base/api/auth/guest"
+          before="$(user_count)"
+          test "$before" -gt 0
+          for replay in 1 2; do
+            docker exec kage-acq-app-ci npm --prefix /app/backend run db:migrate-acquisition
+            docker exec kage-acq-app-ci npm --prefix /app/backend run db:migrate-acquisition-dashboard
+          done
+          test "$(user_count)" = "$before"
+          docker restart kage-acq-app-ci
+          wait_for_app
+          check_disabled
+          node frontend/scripts/check-public-http.mjs "$base"
+
   tcg-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 25
