@@ -148,6 +148,8 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 
 ### ACQ-005.3 — Tableau de bord administrateur
 
+- 29 novembre 2026 — Refonte UX/UI sur la PR #322. Synthèse des sept indicateurs, champs du jeu, graphique temporel accessible, tunnel et sources, tableaux pleine largeur et fiches sur mobile. Lint, tests frontend, test API MySQL et contrôles Chromium. [Captures FR/EN](acq-005-3-captures/README.md#refonte-uxui)
+
 - 29 novembre 2026 — Autorisation complémentaire appliquée sur la PR #322, avec intégration de `main` et de la PR #321. Les KPI, séries, filtres, sources, pages, campagnes, CTA et cohortes d’activation invitées et permanentes s’appuient sur les contributions bornées du nouveau cycle de vie. Le tableau de bord affiche la couverture de collecte et le repli d’effacement signale les pertes. [Rapport, fichiers, limites et vérifications](ACQ-005.3-TABLEAU-DE-BORD.md) · [Captures](acq-005-3-captures/README.md)
 
 - 29 novembre 2026 — **Réalisation partielle en revue dans la [PR #322](https://github.com/HozSensei/KageLegacy/pull/322).** Onglet FR/EN, API admin, cohortes scellées d’activation et de rétention des inscrits directs, conversion des invités et santé du processus. Migration rejouée sur MySQL 8.4 isolé. Tests d’accès, de scellement concurrent et de confidentialité, suite ACQ-005.2 (dont 100/10 après 90 expirations), lint, build, 91 tests frontend et contrôles Chromium. [Fichiers, formules, tests et limites](ACQ-005.3-TABLEAU-DE-BORD.md) · [Captures](acq-005-3-captures/README.md)

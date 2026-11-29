@@ -2571,6 +2571,15 @@
   },
   "admin": {
     "acquisition": {
+      "overview": "Synthèse de l’acquisition",
+      "homePage": "Accueil",
+      "rulesPage": "Règles du jeu",
+      "conversionWindow": "Fenêtre de {days} jours",
+      "retentionWindow": "Cohortes échues à J{days}",
+      "noMatureCohort": "Aucun taux disponible",
+      "observedShort": "observé(s)",
+      "partialDay": "Journée partielle",
+      "graphData": "Valeurs du graphique",
       "title": "Acquisition",
       "period": "Période (UTC)",
       "days": "{value} jours",

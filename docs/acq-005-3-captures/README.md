@@ -19,3 +19,12 @@ Captures sur fixtures fictives, avec quatre indicateurs, graphique d’évolutio
 | --- | --- |
 | [Desktop 1 440 px](fr-1440-complete.webp) | [Desktop 1 440 px](en-1440-complete.webp) |
 | [Mobile 390 px](fr-390-complete.webp) | [Mobile 320 px](en-320-complete.webp) |
+
+## Refonte UX/UI
+
+Captures intégrales avec données fictives. La série des vues montre une journée manquante et une journée partielle.
+
+| Français | English |
+| --- | --- |
+| [Desktop, 1 440 px](fr-1440-redesign.webp) | [Desktop, 1 440 px](en-1440-redesign.webp) |
+| [Mobile, 390 px](fr-390-redesign.webp) | [Mobile, 390 px](en-390-redesign.webp) |

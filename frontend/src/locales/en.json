@@ -2642,6 +2642,15 @@
   },
   "admin": {
     "acquisition": {
+      "overview": "Acquisition overview",
+      "homePage": "Home",
+      "rulesPage": "Game rules",
+      "conversionWindow": "{days}-day window",
+      "retentionWindow": "Mature D{days} cohorts",
+      "noMatureCohort": "No rate available",
+      "observedShort": "observed",
+      "partialDay": "Partial day",
+      "graphData": "Chart values",
       "title": "Acquisition",
       "period": "Period (UTC)",
       "days": "{value} days",
