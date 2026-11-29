@@ -12,6 +12,10 @@ COPY shared/ /app/shared/
 COPY backend/src/services/deckCombat/ /app/backend/src/services/deckCombat/
 COPY backend/src/services/characterAppearance.js /app/backend/src/services/characterAppearance.js
 COPY backend/src/services/factionCatalog.js /app/backend/src/services/factionCatalog.js
+COPY backend/src/config/missionPathConfig.js \
+     backend/src/config/missionRunEconomy.js \
+     backend/src/config/coopMissionConfig.js \
+     backend/src/config/itemCatalog.js /app/backend/src/config/
 
 # Même origine : nginx proxy /api → API Node
 ENV VITE_API_URL=
