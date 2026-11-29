@@ -70,78 +70,76 @@
   margin-top: 0.5rem;
 }
 
+.route-fork__intro {
+  text-align: center;
+  max-width: 46ch;
+  margin-inline: auto;
+}
+
 .route-fork {
-  --fork-gap: clamp(0.35rem, 1.5vw, 1.15rem);
-  position: relative;
+  --slope: clamp(2rem, 6vw, 4.5rem);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--fork-gap);
-  margin: 0.8rem 0 0;
-  padding: 1.3rem 0;
+  max-width: 54rem;
+  margin: 1.25rem auto 0;
+  padding: 0;
   list-style: none;
 }
 
-.route-fork::before,
-.route-fork::after {
-  position: absolute;
-  left: 50%;
-  height: 0.65rem;
-  border-inline-start: 1px solid var(--trail);
-  content: '';
+.route-stage--fork {
+  background: var(--color-bg);
 }
-
-.route-fork::before { top: 0; }
-.route-fork::after { bottom: 0; }
 
 .route-fork li {
   position: relative;
   min-width: 0;
-  padding: clamp(0.45rem, 1.6vw, 1rem);
-  border: 1px solid var(--trail-rest);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  padding: calc(var(--slope) + 1rem) clamp(0.35rem, 2vw, 1.8rem);
+  text-align: center;
+  background:
+    radial-gradient(circle at 2px 50%, var(--trail) 3px, transparent 4px) left center / 6px 100% no-repeat,
+    linear-gradient(var(--trail), var(--trail)) left center / 2px calc(100% - 2 * var(--slope)) no-repeat;
+}
+
+.route-fork li:last-child {
+  background-image: radial-gradient(circle at 4px 50%, var(--trail) 3px, transparent 4px), linear-gradient(var(--trail), var(--trail));
+  background-position: right center;
 }
 
 .route-fork li::before,
 .route-fork li::after {
   position: absolute;
-  width: calc(50% + var(--fork-gap) / 2);
-  height: 0.65rem;
-  border-inline-start: 1px solid var(--trail);
+  inset-inline: 0;
+  height: var(--slope);
+  background: var(--trail);
   content: '';
 }
 
 .route-fork li::before {
-  top: -0.65rem;
-  border-block-start: 1px solid var(--trail);
+  top: 0;
+  clip-path: polygon(calc(100% - 1px) 0, 100% 2px, 0 100%, 0 calc(100% - 2px));
 }
 
 .route-fork li::after {
-  bottom: -0.65rem;
-  border-block-end: 1px solid var(--trail);
-}
-
-.route-fork li:first-child::before,
-.route-fork li:first-child::after {
-  left: 50%;
+  bottom: 0;
+  clip-path: polygon(0 0, 100% calc(100% - 2px), calc(100% - 1px) 100%, 0 2px);
 }
 
 .route-fork li:last-child::before,
 .route-fork li:last-child::after {
-  right: 50%;
-  border-inline-start: 0;
-  border-inline-end: 1px solid var(--trail);
+  transform: scaleX(-1);
 }
 
 .route-fork h4 {
-  margin: 0.3rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(0.875rem, 1.8vw, 1.2rem);
+  margin: 0;
+  color: var(--trail);
+  font: 800 clamp(0.95rem, 2vw, 1.45rem)/1.15 var(--font-display);
   overflow-wrap: break-word;
 }
 
 .route-fork p {
-  font-size: 0.85rem;
+  max-width: 30ch;
+  margin-inline: auto;
+  font-size: clamp(0.82rem, 1.3vw, 0.95rem);
 }
 
 @media (min-width: 48rem) {
@@ -171,9 +169,21 @@
     padding-inline: 12%;
   }
 
-  .route-stage--fork .route-stage__body {
-    margin-top: 3rem;
+  .route-stage--fork {
+    padding-block: 3rem 0;
   }
+
+  .route-stage--fork .route-stage__body { padding-bottom: 0; }
+  .route-stage--fork::after {
+    position: absolute;
+    top: 0;
+    left: var(--rail-x);
+    width: 2px;
+    height: 0.65rem;
+    background: var(--trail);
+    content: '';
+  }
+  .route-stage--fork .route-stage__pin { z-index: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -260,13 +270,7 @@
   min-width: 0;
   text-shadow: 0 2px 8px var(--color-bg);
 }
-.prototype-battle figcaption {
-  margin-block-end: 0.65rem;
-  color: var(--color-ink-muted);
-  font: 700 0.7rem/1.4 var(--font-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
+.prototype-battle .combat-fighter > .t-kicker { display: none; }
 .prototype-pair, .coop-battle__fighters, .preview-items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -302,12 +306,12 @@
   border-block: 1px solid var(--color-line);
 }
 .coop-decks__art .preview-fan {
-  position: relative;
-  margin-block-start: -2.5rem;
-  --fan-card-width: 12rem;
+  --fan-card-width: 13rem;
+  --fan-overlap: -8%;
 }
-.coop-decks .prototype-split, .mission-collection {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+.coop-decks .prototype-split {
+  width: min(100% - 2 * var(--space-gutter), 84rem);
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
 }
 .mission-collection { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
 .mission-collection .preview-fan { --fan-card-width: 13rem; }
@@ -336,19 +340,11 @@
 .mission-resources { margin: 0; }
 .mission-resources svg { color: var(--theme-accent); margin-block-end: 0.6rem; }
 .mission-route__intro p { max-width: 55ch; }
-.route-stage--fork .route-stage__body {
-  background: linear-gradient(125deg, var(--color-bg-soft), var(--color-bg));
-  border-radius: var(--radius-lg);
-}
 .route-stage--boss .route-stage__body {
   display: grid;
   gap: 1.25rem;
   align-items: center;
   padding: clamp(0.8rem, 3vw, 2.75rem);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(90deg, var(--color-bg) 10%, color-mix(in srgb, var(--color-bg) 74%, transparent)),
-    var(--boss-art) center / cover;
 }
 .route-stage__boss-copy h3 { font-size: clamp(1.65rem, 4vw, 3.2rem); }
 .route-stage__boss-copy p { color: var(--color-ink-muted); }
@@ -360,8 +356,30 @@
   }
 }
 .route-stage .combat-fighter, .route-stage .mission-card, .route-stage .preview-items { margin-block-start: 1rem; }
-.route-opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; align-items: center; }
-.route-fork li:last-child { border-color: var(--theme-accent); }
+.route-stage--opening .combat-fighter { max-width: 27rem; }
+@media (max-width: 47.99rem) {
+  .route-stage--fork .route-stage__body { padding-bottom: 0.65rem; }
+  .route-stage--fork::before,
+  .route-stage--fork::after {
+    position: absolute;
+    left: var(--rail-x);
+    right: calc((100% - 2.65rem) / 2);
+    border-inline-start: 2px solid var(--trail);
+    content: '';
+  }
+
+  .route-stage--fork::before {
+    top: 0;
+    height: 0.65rem;
+  }
+
+  .route-stage--fork::after {
+    bottom: 0;
+    height: 0.65rem;
+    border-block-start: 2px solid var(--trail);
+  }
+}
+
 
 .prototype-close { margin-block: clamp(2.75rem, 7vw, 6rem) 2rem; }
 .prototype-banner {
@@ -400,7 +418,6 @@
   .mission-briefing { grid-template-columns: 1fr; }
   .coop-battle__fighters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .coop-battle__fighters > :last-child { grid-column: 1 / -1; }
-  .route-opening { grid-template-columns: 1fr; }
 }
 @media (max-width: 47.99rem) {
   .prototype-split, .coop-steps, .mission-resources { grid-template-columns: 1fr; }
@@ -417,14 +434,14 @@
 .prototype-battle .intent__amount { min-width: 2rem; padding-inline: 0.35rem; }
 .prototype-battle .ninja-card__rank { overflow-wrap: anywhere; }
 .prototype-battle .ninja-card__village { overflow-wrap: normal; }
-.prototype-battle .combat-fighter > .t-kicker { margin-block-end: 0.4rem; }
 
 @media (min-width: 59rem) {
   .landing[data-theme-kind="multiplayer"] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
-    grid-template-columns: minmax(23rem, 0.78fr) minmax(0, 1.22fr);
+    max-width: 90rem;
+    grid-template-columns: minmax(23rem, 0.68fr) minmax(0, 1.32fr);
+    column-gap: clamp(1.25rem, 3vw, 3rem);
   }
-  .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__showcase { margin-block-start: 3.5rem; }
-  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__showcase { margin-block-start: clamp(4rem, 8vw, 8rem); }
+  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__showcase { margin-block-start: clamp(6rem, 14vw, 13rem); }
   .landing[data-theme-kind="multiplayer"] .landing__hero .landing__actions { flex-flow: row nowrap; }
   .landing[data-theme-kind="multiplayer"] .landing__hero .landing__actions .btn-lg { min-width: 0; padding-inline: 0.85rem; text-align: center; white-space: nowrap; }
 }
@@ -432,16 +449,16 @@
   .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__showcase { width: min(100%, 36rem); margin-inline-start: auto; }
+  .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__showcase { width: 100%; }
   .coop-battle__fighters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .coop-battle__fighters > :last-child { grid-column: auto; }
   .coop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 47.99rem) {
-  .prototype-split, .coop-steps, .mission-resources, .mission-briefing, .route-opening { grid-template-columns: minmax(0, 1fr); }
+  .prototype-split, .coop-steps, .mission-resources, .mission-briefing { grid-template-columns: minmax(0, 1fr); }
   .mission-route__steps { grid-template-columns: minmax(0, 1fr); }
-  .prototype-battle .ninja-card__head, .coop-decks .ninja-card__head, .coop-duel .ninja-card__head { display: grid; }
-  .prototype-battle .ninja-card__chakra, .coop-decks .ninja-card__chakra, .coop-duel .ninja-card__chakra { flex-wrap: wrap; }
+  .prototype-battle .ninja-card__head, .coop-duel .ninja-card__head { display: grid; }
+  .prototype-battle .ninja-card__chakra, .coop-duel .ninja-card__chakra { flex-wrap: wrap; }
 }
 @media (max-width: 23rem) {
   .prototype-battle .ninja-card__hp { min-width: 0; padding-inline: 0.45rem; }
@@ -488,12 +505,12 @@
   .coop-decks .prototype-split, .mission-collection { grid-template-columns: minmax(0, 1fr); }
 }
 @container (max-width: 16rem) {
-  :is(.prototype-battle, .coop-decks, .coop-duel) .ninja-card__arts {
+  :is(.prototype-battle, .coop-duel) .ninja-card__arts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 40rem) {
-  .coop-decks__art .preview-fan { margin-block-start: -1.8rem; }
+@media (max-width: 36rem) {
+  .coop-decks__art .preview-fan { --fan-card-width: 35%; --fan-overlap: -6%; }
 }
 @media (max-width: 23rem) {
   .coop-duel__profiles { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }

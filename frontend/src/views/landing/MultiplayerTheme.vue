@@ -20,8 +20,7 @@ const { locale, t } = useI18n();
 const copy = computed(() => themeCopy.multiplayer[locale.value]);
 const fr = computed(() => locale.value === 'fr');
 const mission = { rank: 'D', slug: 'mission-rank-d', encounterCount: 4 };
-const hand = [themeCards[3], themeCards[2], themeCards[0], themeCards[1], themeCards[4]];
-const deckFan = [themeCards[2], themeCards[0], themeCards[1]];
+const deckFan = [themeCards[3], themeCards[2], themeCards[0], themeCards[1], themeCards[4]];
 </script>
 
 <template>
@@ -33,8 +32,7 @@ const deckFan = [themeCards[2], themeCards[0], themeCards[1]];
       {{ fr ? 'Deux ninjas.' : 'Two ninja.' }} <em>{{ fr ? 'Une mission.' : 'One mission.' }}</em>
     </template>
     <template #showcase>
-      <figure class="prototype-battle coop-battle">
-        <figcaption>{{ copy.battle }}</figcaption>
+      <div class="prototype-battle coop-battle">
         <div class="coop-battle__fighters">
           <CombatFighter :fighter="akiha" :portrait-src="akiha.portrait" :role-label="fr ? 'Hôte' : 'Host'" />
           <CombatFighter :fighter="ren" :portrait-src="ren.portrait" :role-label="fr ? 'Partenaire' : 'Partner'" />
@@ -42,8 +40,7 @@ const deckFan = [themeCards[2], themeCards[0], themeCards[1]];
             <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 26 }" target-label="Akiha" /></template>
           </CombatFighter>
         </div>
-        <PreviewFan :cards="hand" class="preview-fan--hand" />
-      </figure>
+      </div>
     </template>
 
     <section data-theme-section class="prototype-wrap prototype-section coop-prep">
@@ -85,11 +82,7 @@ const deckFan = [themeCards[2], themeCards[0], themeCards[1]];
     <section class="prototype-section coop-decks">
       <div class="prototype-wrap prototype-split">
         <div class="coop-decks__art">
-          <div class="prototype-pair">
-            <CombatFighter :fighter="akiha" :portrait-src="akiha.portrait" role-label="Akiha" />
-            <CombatFighter :fighter="ren" :portrait-src="ren.portrait" role-label="Ren" />
-          </div>
-          <PreviewFan :cards="deckFan" />
+          <PreviewFan :cards="deckFan" class="preview-fan--hand" />
         </div>
         <div>
           <h2>{{ copy.decks }}</h2>
