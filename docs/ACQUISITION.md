@@ -149,7 +149,7 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 
 ### Parcours Missions et hero Multijoueur
 
-- 29 novembre 2026 — **En revue sur la PR #318.** Le parcours de la landing Missions réutilise les étapes numérotées et le rail de l’écran Missions du jeu. Le hero Multijoueur sépare le texte à gauche de l’illustration à droite sur desktop. Les trois fiches remplissent le conteneur sous cette rangée. [Captures et vérifications](acq-003-1-parcours/README.md).
+- 29 novembre 2026 — **En revue sur la PR #318.** Le parcours de la landing Missions réutilise les étapes numérotées et le rail de l’écran Missions du jeu. Le texte du hero Multijoueur est aligné à gauche et surplombe les trois fiches sur toute la largeur du conteneur. [Captures et vérifications](acq-003-1-parcours/README.md).
 
 ### Historique
 - Initialisation : ACQ-001 prête pour audit ; ACQ-002 à ACQ-005 non validées. Aucun changement applicatif effectué.

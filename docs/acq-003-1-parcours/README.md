@@ -2,7 +2,7 @@
 
 Le parcours public réutilise [MissionPathNode.vue](../../frontend/src/components/missions/MissionPathNode.vue), le composant de l’écran Missions. Les cinq étapes numérotées partagent un rail vertical à gauche. Le carrefour présente les deux routes sous forme de texte lisible avec ou sans JavaScript. Les fiches de combat, les intentions et les objets restent visibles aux étapes correspondantes.
 
-Le hero Multijoueur place le texte à gauche sur un fond uni et l’illustration dans une colonne à droite. Sur mobile, l’illustration suit le texte. La rangée de profils remplit le conteneur en dessous et l’adversaire passe sous les deux ninjas sur les petits écrans.
+Le hero Multijoueur utilise une illustration de fond sur toute la largeur. Le texte à gauche occupe la moitié du conteneur à 1 440 px, dans la partie assombrie par le dégradé. La rangée de profils remplit le même conteneur sous le texte. Sur mobile, l’adversaire passe sous les deux ninjas.
 
 | Page | 1 440 px | 768 px | 390 px | 320 px |
 | --- | --- | --- | --- | --- |

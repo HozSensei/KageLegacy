@@ -48,19 +48,19 @@
     linear-gradient(90deg, var(--color-bg), transparent 95%);
   content: '';
 }
-.coop-hero-art { min-width: 0; }
-.coop-hero-art img {
-  display: block;
-  width: 100%;
-  height: auto;
-  mask-image: radial-gradient(ellipse at 52% 47%, #000 42%, transparent 77%);
+.coop-hero-art img { height: min(100%, 54rem); object-position: 68% 38%; }
+.coop-hero-art::after {
+  background:
+    linear-gradient(0deg, var(--color-bg) 12%, transparent 82%),
+    linear-gradient(90deg, var(--color-bg), transparent 85%);
 }
+.mission-hero-art img { filter: brightness(0.78) saturate(0.76); }
 .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
   gap: clamp(1.5rem, 4vw, 3.5rem);
   padding-top: clamp(3rem, 9vw, 8rem);
 }
 .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__showcase { grid-area: auto; }
-.landing__hero:has(.prototype-hero-art, .coop-hero-art) .landing__title em { color: var(--theme-accent); font-style: normal; }
+.landing__hero:has(.prototype-hero-art) .landing__title em { color: var(--theme-accent); font-style: normal; }
 
 .prototype-wrap { width: min(100% - 2 * var(--space-gutter), 72rem); margin-inline: auto; }
 .prototype-section { padding-block: clamp(2.75rem, 7vw, 6rem); }
@@ -197,7 +197,7 @@
 
 }
 
-.landing__hero:has(.prototype-hero-art, .coop-hero-art) .landing__title em { display: block; }
+.landing__hero:has(.prototype-hero-art) .landing__title em { display: block; }
 .coop-decks__art, .prototype-split > *, .prototype-battle .combat-fighter, .prototype-section .combat-fighter { min-width: 0; }
 .prototype-battle .ninja-card__chakra { flex-wrap: wrap; }
 .prototype-battle .intent__body { padding-inline: 0.45rem; }
@@ -205,23 +205,17 @@
 .prototype-battle .ninja-card__rank { overflow-wrap: anywhere; }
 .prototype-battle .ninja-card__village { overflow-wrap: normal; }
 
-.landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-body {
+/* The text and the showcase share the same width boundary as the other sections. */
+.landing[data-theme-kind="multiplayer"] .landing__hero:has(.coop-hero-art) .landing__hero-body {
   grid-template-columns: minmax(0, 1fr);
 }
 .landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-copy {
   justify-self: start;
   text-align: left;
 }
-.landing[data-theme-kind="multiplayer"] .landing__hero .landing__showcase {
-  grid-area: auto;
-}
-@media (min-width: 48rem) {
-  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-body {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__showcase {
-    grid-column: 1 / -1;
-  }
+@media (min-width: 59rem) {
+  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__hero-copy { width: 50%; }
+  .landing[data-theme-kind="multiplayer"] .landing__hero .landing__actions { flex-flow: row wrap; }
 }
 @media (min-width: 48rem) and (max-width: 58.99rem) {
   .landing[data-theme-kind] .landing__hero:has(.prototype-hero-art) .landing__hero-body {
