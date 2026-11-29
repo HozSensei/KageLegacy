@@ -41,6 +41,16 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run audit:imports --prefix backend
 
+  docker-build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production image
+        run: docker build --target production --tag kage-legacy:ci .
+
   tcg-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 25
