@@ -1,0 +1,58 @@
+.theme-section {
+  width: min(76rem, 100%);
+  margin-inline: auto;
+  padding: clamp(2.25rem, 6vw, 5rem) var(--space-gutter);
+}
+
+.landing__hero + .theme-section {
+  padding-top: clamp(1.15rem, 3vw, 2.75rem);
+}
+
+.theme-section + .theme-section {
+  border-top: 1px solid var(--color-line);
+}
+
+.theme-section h2 {
+  max-width: 23ch;
+  margin: 0;
+  color: var(--color-ink);
+  font: 800 clamp(1.75rem, 3.5vw, 3.3rem)/1.02 var(--font-display);
+  text-wrap: balance;
+}
+
+.theme-section p {
+  max-width: 62ch;
+  margin: 0.7rem 0 0;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+.theme-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-ink-muted);
+}
+
+.theme-panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-soft);
+}
+
+.theme-icon {
+  flex: none;
+  color: var(--color-vermilion);
+}
+
+.theme-split {
+  display: grid;
+  gap: clamp(1rem, 4vw, 3rem);
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .theme-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}

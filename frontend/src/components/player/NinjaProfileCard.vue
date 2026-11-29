@@ -124,7 +124,9 @@ const { deltas, hit } = useDeltaFeed(() => props.stats.hp);
       <div v-if="isNinja" class="ninja-card__portrait">
         <span class="ninja-card__portrait-glow" aria-hidden="true" />
         <div class="ninja-card__portrait-frame">
-          <NinjaPortrait :avatar-id="profile?.avatarId" :name="name" />
+          <slot name="portrait">
+            <NinjaPortrait :avatar-id="profile?.avatarId" :name="name" />
+          </slot>
           <ProfileFrameOverlay :frame-id="profile?.frameId" variant="avatar" />
         </div>
         <span v-if="level != null" class="ninja-card__portrait-level">{{

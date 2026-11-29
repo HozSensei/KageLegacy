@@ -8,7 +8,7 @@ const output = await build({
 
 try {
   const entry = output.output.find(chunk => chunk.type === 'chunk' && chunk.isEntry);
-  const { pageMetadata, publicPages, renderPage, shareImage, siteOrigin } =
+  const { pageMetadata, publicPageEntry, publicPages, renderPage, shareImage, siteOrigin } =
     await import('../.prerender/' + entry.fileName);
   const template = await readFile('dist/index.html', 'utf8');
   const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
@@ -22,7 +22,7 @@ try {
     ];
   }
   function routeLinks(page) {
-    const entry = page.kind === 'rules' ? 'src/views/RulesView.vue' : 'src/views/LandingView.vue';
+    const entry = publicPageEntry(page);
     const styles = [...new Set(stylesFor(entry))]
       .filter(file => !template.includes(`href="/${file}"`));
     return [

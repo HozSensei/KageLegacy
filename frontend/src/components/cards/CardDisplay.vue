@@ -46,6 +46,7 @@ const props = defineProps({
   /** Inclinaison 3D au survol (collection). Désactivée si reduced-motion. */
   tilt: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
+  interactive: { type: Boolean, default: true },
   pressed: { type: Boolean, default: null },
   keyshortcuts: { type: String, default: null },
   description: { type: String, default: null },
@@ -195,15 +196,16 @@ watch(
   >
     <div class="card-display__flipper">
       <!-- Face avant — anatomie HTML V5 -->
-      <button
-        type="button"
+      <component
+        :is="interactive ? 'button' : 'div'"
+        :type="interactive ? 'button' : undefined"
         class="card-display__face card-display__face--front"
         data-testid="card-face-front"
-        :disabled="disabled"
-        :aria-pressed="pressed == null ? selected : pressed"
-        :aria-keyshortcuts="keyshortcuts"
-        :aria-description="description"
-        @click="onSelect"
+        :disabled="interactive ? disabled : undefined"
+        :aria-pressed="interactive ? (pressed ?? selected) : undefined"
+        :aria-keyshortcuts="interactive ? keyshortcuts : undefined"
+        :aria-description="interactive ? description : undefined"
+        @click="interactive && onSelect()"
       >
         <div
           class="card-display__kind"
@@ -379,7 +381,7 @@ watch(
         </section>
 
         <span class="card-display__sheen" aria-hidden="true" />
-      </button>
+      </component>
 
       <!-- Face arrière — booster uniquement -->
       <div
@@ -519,6 +521,10 @@ watch(
   cursor: pointer;
   text-align: left;
   font: inherit;
+}
+
+div.card-display__face--front {
+  cursor: default;
 }
 
 .card-display__face--front {

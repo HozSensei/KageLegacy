@@ -13,6 +13,12 @@ assert.equal(themes.length, 8);
 assert.equal(new Set(publicPages.map(page => page.title)).size, 12);
 assert.equal(new Set(publicPages.map(page => page.description)).size, 12);
 const themeHeadings = new Set();
+const showcaseMarkers = {
+  cards: ['cards-fan__center', 'cards-combo__steps', 'card-display__effects'],
+  rpg: ['data-testid="ninja-profile-card"', 'rpg-profile__affinity', 'rank-ladder'],
+  roguelite: ['mission-map__route', 'supply-ledger', 'boss-brief__copy'],
+  multiplayer: ['duel-stage__versus', 'coop-room', 'prestige__villages'],
+};
 
 const verifiedAssets = new Set();
 for (const page of publicPages) {
@@ -37,14 +43,21 @@ for (const page of publicPages) {
   if (themeKinds.includes(page.kind)) {
     assert.ok(html.includes(`data-theme-kind="${page.kind}"`));
     themeHeadings.add(html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]);
-    assert.equal([...html.matchAll(/class="landing__theme-section"/g)].length, 3);
+    for (const marker of showcaseMarkers[page.kind]) {
+      assert.ok(html.includes(marker), `${page.path} prerenders ${marker}`);
+    }
+    assert.ok([...html.matchAll(/data-theme-section/g)].length >= 2, page.path);
 
     const trailingSlash = await get(page.path + '/?utm_source=theme');
     assert.equal(trailingSlash.status, 301);
     assert.equal(trailingSlash.headers.get('location'), page.path + '?utm_source=theme');
     assert.equal((await get(page.path + '.html')).status, 404);
   }
-  for (const [, asset] of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) {
+  const assetRefs = [
+    ...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g),
+    ...html.matchAll(/url\((?:&quot;)?(\/assets\/[^)&]+)(?:&quot;)?\)/g),
+  ];
+  for (const [, asset] of assetRefs) {
     if (verifiedAssets.has(asset)) continue;
     assert.equal((await get(asset)).status, 200, asset);
     verifiedAssets.add(asset);
