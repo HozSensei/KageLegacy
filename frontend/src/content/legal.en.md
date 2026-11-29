@@ -72,6 +72,8 @@ The service uses notably:
 
 These are required for operation or convenience. No third-party ad network is integrated in the client as of this page’s writing.
 
+When internal audience measurement is available, you can choose to accept or decline. After acceptance, Kagekuni sets its own measurement cookie for up to 30 days. We use the entry page and language, limited referral information, recognised campaigns, clicks and successful game milestones to improve onboarding. Events and the information used to link them are retained for up to 30 days. Your choice does not affect game access. Measurement preferences let you withdraw consent and request deletion of the associated journey.
+
 ## 7. Payments
 
 If in-app purchases are offered (e.g. packs, pass), payment may be handled by a payment provider (e.g. Stripe). Card data are then processed by that provider and not stored by Kagekuni.

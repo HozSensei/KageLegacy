@@ -1,3 +1,4 @@
+import acquisitionAnalyticsRouter from './routes/acquisitionAnalytics.js';
 import express from 'express';
 import cors from 'cors';
 import { formatZodError } from './utils/zodErrors.js';
@@ -43,6 +44,19 @@ app.use(
 
 // Stripe webhooks need the raw body for signature verification (before json parser).
 app.use('/api/stripe', express.raw({ type: 'application/json' }), stripeRouter);
+
+// Keep malformed analytics payloads out of the application's general error logger.
+app.use(
+  '/api/acquisition-analytics',
+  express.json({ limit: '4kb' }),
+  attachUser,
+  acquisitionAnalyticsRouter,
+  (error, _req, res, _next) => {
+    const status = error.type === 'entity.parse.failed' ? 400 :
+      error.type === 'entity.too.large' ? 413 : 503;
+    res.sendStatus(status);
+  },
+);
 
 app.use(express.json());
 app.use(attachUser);

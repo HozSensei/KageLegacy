@@ -111,15 +111,11 @@ Statut : DIFFÉRÉ — après ACQ-005.
 La collection actuelle (CollectionView, CollectionGrid, CollectionDetailPanel, CardDisplay, catalogue /api/cards) offre déjà les briques nécessaires. La route /collection reste privée et nécessite un personnage. À terme, évaluer un catalogue public FR/EN en lecture seule et éventuellement des fiches de cartes indexables, en réutilisant les composants et définitions existants, sans exposer les possessions, decks ou ressources ni dupliquer la collection. Aucun développement ACQ-004 à ce stade.
 
 ### ACQ-005 — Acquisition et mesure
-Statut : VALIDÉ — priorité immédiate avant ACQ-004.
 
-**ACQ-005.1 — Mesure de l’acquisition et des conversions (premier lot)**
-- Auditer les statistiques/admin existantes, événements backend et parcours réel. Comparer mesure interne agrégée et solution externe ; privilégier une solution légère compatible avec l’hébergement actuel. Ne pas activer de prestataire, traceur externe ou nouvelle collecte persistante avant validation de l’approche.
-- Définir un funnel : visites des pages publiques FR/EN, clic CTA invité/inscription, création effective d’un compte invité ou permanent, création de personnage, première mission lancée puis terminée, conversion invité en compte permanent. Distinguer clic, succès et reprise de session ; dédupliquer côté serveur si possible, exclure tests/admin/bots identifiables. Définir rétention J1/J7 si les données le permettent, sans inventer de métriques historiques.
-- Attribution : page d’entrée, langue, provenance réduite au domaine, paramètres UTM autorisés et bornés, catégories direct/organique/référent/campagne lorsque déterminables. Aucun email, nom, IP brute à des fins analytics, empreinte navigateur, identifiant publicitaire ou URL complète susceptible de contenir des secrets. Ne pas prétendre mesurer des visiteurs uniques si la méthode ne le permet pas.
-- Proposer un tableau de bord admin simple : périodes, sources, landing pages, volumes et taux avec dénominateurs explicites, activation et conversion invité. Accès admin uniquement, agrégats, durées de conservation et purge documentées. Vérifier les exigences de confidentialité/consentement applicables ; aucun contournement du consentement, aucun impact sur le gameplay ou les CTA.
-- Première intervention Codex : audit et proposition concrète, schéma d’événements, stratégie consentement/attribution, stockage, conservation, coûts et tests. Soumettre à validation avant ajout de collecte ou choix d’un outil. Partage de cartes/decks, invitations coopératives et ACQ-004 hors périmètre.
-- Branche dédiée depuis main ; documenter résultats et limites. Aucun déploiement ni fusion sans accord.
+- **ACQ-005.1 — Audit et architecture.** VALIDÉ par le propriétaire. [Audit et proposition, PR #319](https://github.com/HozSensei/KageLegacy/pull/319).
+- **ACQ-005.2 — Collecte et instrumentation.** Implémentée, en revue. [Schéma, migration, consentement, tests et limites](ACQ-005.2-COLLECTE.md). Collecte désactivée par défaut.
+- **ACQ-005.3 — Tableau de bord administrateur.** À traiter séparément. Préparer les agrégats réellement anonymisés, la protection des petits effectifs et les dénominateurs.
+- **ACQ-005.4 — Validation globale avant activation en production.** À traiter séparément. Vérifier la confidentialité, les modalités de conservation, les parcours de bout en bout et les conditions d’activation. Accord explicite requis.
 
 ## Contraintes transversales
 Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobile et desktop, routes existantes. Ne pas changer le gameplay ni activer la monétisation. Éviter les dépendances et refactorings disproportionnés. Implémentations sur branche dédiée avec PR et tests ; ne pas fusionner ni déployer sans accord.
@@ -198,3 +194,7 @@ Respecter AGENTS.md, design actuel, composants et assets existants, FR/EN, mobil
 - 29 novembre 2026 — Revue des captures ACQ-003.1 : corrections ciblées validées (timeline verticale, priorité coopération et vrais combats, fiche RPG sans rectangle incliné, villages et combo). Validation visuelle finale en attente.
 
 - 29 novembre 2026 — Validation graphique finale par le propriétaire ; PR #318 fusionnée (vérifiée via GitHub). ACQ-003/003.1 clôturées. ACQ-005 priorisée, ACQ-004 différée ; réutilisation future de la collection existante. Le premier lot ACQ-005 commence par l’audit et la proposition de mesure, sans nouvelle collecte avant validation de l’approche.
+
+### ACQ-005.2 — Collecte et instrumentation
+
+- 29 novembre 2026 — Consentement et préférences FR/EN, attribution limitée et événements serveur, migration MySQL additive, purge et retrait. Validation sur base isolée. Les fichiers, résultats et limites sont décrits dans le [rapport d’implémentation](ACQ-005.2-COLLECTE.md), avec les [captures desktop et mobile](acq-005-2-captures/README.md). Collecte désactivée par défaut. En revue sur la branche `codex/acq-005-2`.

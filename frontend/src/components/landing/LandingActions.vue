@@ -11,7 +11,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <router-link v-if="auth.user" to="/home" class="btn-primary btn-lg">
+  <router-link v-if="auth.user" to="/home" data-audience-event="resume_cta_click" class="btn-primary btn-lg">
     {{ t('landing.resume') }}
   </router-link>
   <template v-else-if="auth.checked">
@@ -20,11 +20,12 @@ const { t } = useI18n();
       class="btn-primary btn-lg"
       :data-testid="guestTestId"
       :disabled="auth.loading"
+      data-audience-event="guest_cta_click"
       @click="$emit('guest')"
     >
       {{ auth.loading ? t('auth.loading') : t('landing.playGuest') }}
     </button>
-    <router-link to="/register" class="btn-ghost btn-lg landing__cta-ghost">
+    <router-link to="/register" data-audience-event="register_cta_click" class="btn-ghost btn-lg landing__cta-ghost">
       {{ t('landing.createAccount') }}
     </router-link>
   </template>

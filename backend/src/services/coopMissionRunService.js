@@ -1,3 +1,4 @@
+import { recordMilestone } from './acquisitionAnalytics.js';
 /**
  * Parcours de mission coopérative (2 joueurs) — boutique commune, inventaires perso,
  * avance host-only avec ready invité sur nœuds non-combat.
@@ -515,6 +516,7 @@ async function completeRunVictory(row) {
     } catch {
       /* optional */
     }
+    recordMilestone(userId, 'first_mission_finished', { runId: row.id, outcome: 'victory' });
     try {
       const { recordActivityEvent } = await import('./communityActivityService.js');
       await recordActivityEvent(userId, 'coop_victory', {
@@ -739,6 +741,9 @@ export async function startCoopMissionFromRoom(userId, roomId) {
   );
 
   await markRoomClosed(roomId);
+  for (const participant of [room.host_id, room.guest_id]) {
+    recordMilestone(participant, 'first_mission_started', { runId: id, mode: 'coop' });
+  }
   return getCoopRun(userId, id);
 }
 
@@ -1099,6 +1104,7 @@ async function onCoopCombatFinished(row, combat, sessionRow) {
   }
   const persisted = await persistRun(row);
   for (const userId of [row.host_id, row.guest_id]) {
+    recordMilestone(userId, 'first_mission_finished', { runId: row.id, outcome: 'defeat' });
     try {
       const { recordActivityEvent } = await import('./communityActivityService.js');
       await recordActivityEvent(userId, 'coop_defeat', {

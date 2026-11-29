@@ -1,3 +1,4 @@
+import { excludedRequest, recordMilestone } from '../services/acquisitionAnalytics.js';
 import { Router } from 'express';
 import { requireUser } from '../middleware/auth.js';
 
@@ -62,6 +63,7 @@ router.post('/create', async (req, res, next) => {
       avatarUrl: parsed.avatarUrl || null,
       avatarId: parsed.avatarId,
     });
+    if (req.user && !excludedRequest(req)) recordMilestone(user.id, 'character_created');
     res.status(201).json({ character });
   } catch (error) {
     next(error);

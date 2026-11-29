@@ -1,3 +1,4 @@
+import { recordAuthentication } from '../services/acquisitionAnalytics.js';
 import { Router } from 'express';
 import {
   authenticateUser,
@@ -64,6 +65,7 @@ router.post('/register', async (req, res, next) => {
 
     res.setHeader('Set-Cookie', buildSessionCookie(token, expiresAt));
     const profile = await findPlayerProfileByUserId(user.id);
+    recordAuthentication(req, user, 'permanent_created');
     res.status(201).json({
       user: serializeUser(user),
       profile: serializePlayerProfile(profile),
@@ -80,6 +82,7 @@ router.post('/guest', async (req, res, next) => {
     const existingUser = sessionToken ? await getUserBySessionToken(sessionToken) : null;
     if (existingUser) {
       const profile = await findPlayerProfileByUserId(existingUser.id);
+      recordAuthentication(req, existingUser, 'session_resumed');
       return res.json({
         user: serializeUser(existingUser),
         profile: serializePlayerProfile(profile),
@@ -91,6 +94,7 @@ router.post('/guest', async (req, res, next) => {
 
     res.setHeader('Set-Cookie', buildSessionCookie(token, expiresAt));
     const profile = await findPlayerProfileByUserId(user.id);
+    recordAuthentication(req, user, 'guest_created');
     res.status(201).json({
       user: serializeUser(user),
       profile: serializePlayerProfile(profile),
@@ -114,6 +118,7 @@ router.post('/convert', async (req, res, next) => {
     const user = await convertGuestToAccount(current.id, { ...parsed, email });
     const profile = await findPlayerProfileByUserId(user.id);
 
+    recordAuthentication(req, user, 'guest_converted');
     res.json({
       user: serializeUser(user),
       profile: serializePlayerProfile(profile),
@@ -131,6 +136,7 @@ router.post('/login', async (req, res, next) => {
 
     res.setHeader('Set-Cookie', buildSessionCookie(token, expiresAt));
     const profile = await findPlayerProfileByUserId(user.id);
+    recordAuthentication(req, user, 'session_resumed');
     res.json({
       user: serializeUser(user),
       profile: serializePlayerProfile(profile),
@@ -152,11 +158,16 @@ router.post('/google', async (req, res, next) => {
     const token = getSessionToken(req);
     const currentUser = token ? await getUserBySessionToken(token) : null;
 
-    const user = await authenticateWithGoogle(parsed, { currentUser });
+    let outcome;
+    const user = await authenticateWithGoogle(parsed, {
+      currentUser,
+      onOutcome: value => { outcome = value; },
+    });
     const { token: sessionToken, expiresAt } = await createSession(user.id);
 
     res.setHeader('Set-Cookie', buildSessionCookie(sessionToken, expiresAt));
     const profile = await findPlayerProfileByUserId(user.id);
+    recordAuthentication(req, user, outcome);
     res.json({
       user: serializeUser(user),
       profile: serializePlayerProfile(profile),

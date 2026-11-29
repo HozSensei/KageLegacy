@@ -1,4 +1,15 @@
 {
+  "audience": {
+    "details": "Confidentialité",
+    "title": "Mesure d’audience",
+    "description": "Autorisez Kagekuni à mesurer les visites et les étapes de jeu pour améliorer l’accueil. Ce choix est facultatif et modifiable à tout moment.",
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "withdraw": "Retirer mon accord",
+    "close": "Fermer",
+    "preferences": "Préférences de mesure",
+    "error": "Le choix n’a pas pu être confirmé. Réessayez."
+  },
   "app": {
     "name": "Kagekuni"
   },

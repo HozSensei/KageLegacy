@@ -1,4 +1,15 @@
 {
+  "audience": {
+    "details": "Privacy",
+    "title": "Audience measurement",
+    "description": "Allow Kagekuni to measure visits and game milestones to improve onboarding. This is optional and you can change your choice at any time.",
+    "accept": "Accept",
+    "reject": "Decline",
+    "withdraw": "Withdraw consent",
+    "close": "Close",
+    "preferences": "Measurement preferences",
+    "error": "Your choice could not be confirmed. Please try again."
+  },
   "app": {
     "name": "Kagekuni"
   },

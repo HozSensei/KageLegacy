@@ -72,6 +72,8 @@ Le service utilise notamment :
 
 Ces éléments sont nécessaires au fonctionnement ou à votre confort d’utilisation. Aucun réseau publicitaire tiers n’est intégré dans le client à la date de rédaction de cette page.
 
+Lorsque la mesure d’audience interne est disponible, vous pouvez l’accepter ou la refuser. Après acceptation, un cookie de mesure propre à Kagekuni dure au plus 30 jours. Nous utilisons la page et la langue d’entrée, une provenance réduite, les campagnes reconnues, les clics et les étapes réussies du parcours de jeu pour améliorer l’accueil. Les événements et les données permettant de les relier sont conservés au plus 30 jours. L’accès au jeu est identique quel que soit votre choix. Les préférences de mesure permettent de retirer votre accord et de demander la suppression du parcours associé.
+
 ## 7. Paiements
 
 Si des achats intégrés sont proposés (ex. packs, passe), le paiement peut être traité par un prestataire de paiement (ex. Stripe). Dans ce cas, les données de carte bancaire sont collectées et traitées par le prestataire, pas stockées par Kagekuni.
