@@ -103,7 +103,32 @@ async function run() {
   assert.equal(s.loads(), 2);
   await s.context.close();
 
-  const old = await scenario({legacy:true});
+  const offline = await scenario();
+  await offline.page.goto(origin + '/en/');
+  await offline.page.getByRole('button', { name: 'Accept', exact: true }).click();
+  await offline.page.waitForFunction(() => window.dataLayer?.some(e => e[0] === 'event'));
+  await offline.page.locator('a[href="/en/rules"]').first().click();
+  await offline.page.waitForURL('**/en/rules');
+  await offline.page.goBack();
+  await offline.page.waitForURL('**/en/');
+  await offline.context.setOffline(true);
+  await offline.page.getByRole('link', { name: 'Privacy preferences' }).click();
+  await offline.page.getByRole('button', { name: 'Withdraw consent' }).click();
+  assert.equal(await offline.page.evaluate(id => ({
+    disabled: window[`ga-disable-${id}`],
+    choice: localStorage.getItem('kage-ga4-v1-choice'),
+  }), measurement).then(result => result.disabled && result.choice === 'refused'), true);
+  await offline.page.waitForTimeout(150);
+  const offlineCount = offline.events.length;
+  await offline.page.locator('a[href="/en/rules"]').first().click();
+  await offline.page.waitForURL('**/en/rules');
+  await offline.page.waitForTimeout(150);
+  assert.equal(offline.events.length, offlineCount);
+  await offline.context.setOffline(false);
+  await offline.page.waitForFunction(() => !window.dataLayer);
+  await offline.context.close();
+
+  const old = await scenario({ legacy: true });
   await old.page.goto(origin + '/en/');
   assert.equal(await old.page.getByRole('button', { name:'Accept',exact:true }).count(), 0);
   assert.equal(old.loads(), 0);
@@ -184,6 +209,6 @@ async function run() {
   await blocked.page.waitForURL('**/register');
   assert.equal(blocked.events.length, 0);
   await browser.close();
-  console.log('PASS Basic consent, decline, cross-tab withdrawal, cookie cleanup, legacy refusal, no tag in HTML, exclusions, SPA, private URLs, UTM, guest failure/success/resume, character creation, conversion and email registration, blocked tag');
+  console.log('PASS Basic consent, decline, cross-tab and offline withdrawal, cookie cleanup, legacy refusal, no tag in HTML, exclusions, SPA, private URLs, UTM, guest failure/success/resume, character creation, conversion and email registration, blocked tag');
 }
 run().catch(error => { console.error(error); process.exit(1); });

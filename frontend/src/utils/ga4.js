@@ -1,7 +1,7 @@
 import { preferenceKey, readAudienceChoice } from './privacyPreferences.js';
 
 const id = import.meta.env?.VITE_GA_MEASUREMENT_ID?.trim();
-export const ga4Available = Boolean(import.meta.env?.PROD && /^G-[A-Z0-9]+$/.test(id ?? ''));
+export const ga4Available = Boolean(import.meta.env?.PROD && /^G-[A-Z0-9]{10}$/.test(id ?? ''));
 const denied = {
   ad_storage: 'denied',
   ad_user_data: 'denied',
