@@ -16,6 +16,10 @@ await once(server, 'listening');
 const url = `http://127.0.0.1:${server.address().port}/api/admin/acquisition`;
 const users = [];
 const browserTokens = [];
+const [{ hourStart }] = await query(
+  "SELECT DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00') AS hourStart",
+);
+const [previousHour] = await query('SELECT CAST(minutes AS CHAR) AS minutes, incomplete FROM acq_operational_hour WHERE hour_start = ?', [hourStart]);
 const [{ nextWeek, fixtureWeek }] = await query(
   `SELECT DATE_FORMAT(next_week, '%Y-%m-%d') AS nextWeek,
           DATE_FORMAT(UTC_DATE() - INTERVAL 28 DAY, '%Y-%m-%d') AS fixtureWeek
@@ -136,6 +140,12 @@ try {
   if (users.length) await query('DELETE FROM users WHERE id IN (' + users.map(() => '?').join(',') + ')', users);
   await query('DELETE FROM acq_permanent_week WHERE week_start = ?', [fixtureWeek]);
   await query('UPDATE acq_dashboard_cursor SET next_week = ? WHERE id = 1', [nextWeek]);
+  if (previousHour) {
+    await query('UPDATE acq_operational_hour SET minutes = ?, incomplete = ? WHERE hour_start = ?',
+      [previousHour.minutes, previousHour.incomplete, hourStart]);
+  } else {
+    await query('DELETE FROM acq_operational_hour WHERE hour_start = ?', [hourStart]);
+  }
   server.close();
   await Promise.all([pool.end(), analyticsPool.end()]);
 }
