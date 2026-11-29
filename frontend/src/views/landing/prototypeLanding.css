@@ -15,19 +15,6 @@
 .mission-route__steps .run-node--last .run-node__marker::before { bottom: auto; height: 2.55rem; }
 .mission-route__steps .run-node__hint { max-width: 62ch; }
 .mission-route__steps .run-node__extra { padding-block-end: 1rem; }
-.mission-route__steps .combat-fighter > .t-kicker { display: none; }
-.mission-route__fighter { max-width: 32rem; }
-
-.mission-route__choices {
-  display: grid;
-  gap: 0.95rem;
-  margin: 0;
-  padding-inline-start: 1rem;
-  border-inline-start: 2px solid var(--color-line-strong);
-}
-.mission-route__choices dt { font-weight: 700; }
-.mission-route__choices dd { margin: 0.15rem 0 0; color: var(--color-ink-muted); }
-
 .landing:is([data-theme-kind='multiplayer'], [data-theme-kind='roguelite']) .landing__hero {
   position: relative;
   isolation: isolate;
@@ -271,9 +258,6 @@
   color: var(--color-ink-muted);
 }
 
-@media (min-width: 48rem) {
-  .mission-route__steps .preview-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 .coop-steps > li {
   min-width: 0;

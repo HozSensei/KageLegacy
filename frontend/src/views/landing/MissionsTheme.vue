@@ -4,24 +4,27 @@ import { useI18n } from 'vue-i18n';
 import AppIcon from '../../components/ui/AppIcon.vue';
 import CombatFighter from '../../components/combat/CombatFighter.vue';
 import IntentDisplay from '../../components/combat/IntentDisplay.vue';
-import ItemBlock from '../../components/inventory/ItemBlock.vue';
 import MissionPathNode from '../../components/missions/MissionPathNode.vue';
-import MissionSelectionCard from '../../components/missions/MissionSelectionCard.vue';
 import { themeCopy } from '../../content/themeCopy.js';
 import { themeCards } from '../../content/themeCards.js';
 import forest from '../../assets/illustrations/forest-path.webp';
 import enemyArt from '../../assets/landing/bg-ennemi-preview.webp';
-import bossArt from '../../assets/landing/bg-boss-preview.webp';
 import LandingView from '../LandingView.vue';
 import PreviewFan from './PreviewFan.vue';
-import { akiha, scout, warden } from './previewFixtures.js';
+import { akiha, scout } from './previewFixtures.js';
+import { RANK_PATH_CONFIG } from '../../../../backend/src/config/missionPathConfig.js';
+import { BRANCH_XP_MULT } from '../../../../backend/src/config/missionRunEconomy.js';
 import './prototypeLanding.css';
 
 const { locale, t } = useI18n();
 const copy = computed(() => themeCopy.roguelite[locale.value]);
 const fr = computed(() => locale.value === 'fr');
-const mission = { rank: 'B', slug: 'mission-rank-b', encounterCount: 5 };
-const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
+const { shortFightCount, fightCount } = RANK_PATH_CONFIG.B;
+const branches = [
+  { key: 'short', label: 'combat.pathShort', fights: shortFightCount, xp: BRANCH_XP_MULT.short },
+  { key: 'long', label: 'combat.pathLong', fights: fightCount, xp: BRANCH_XP_MULT.long },
+];
+const formatXp = computed(() => new Intl.NumberFormat(locale.value));
 </script>
 
 <template>
@@ -79,22 +82,14 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
             :hint="copy.opening[1]"
             status-label=""
             is-first
-          >
-            <CombatFighter class="mission-route__fighter" :fighter="scout" :background-src="enemyArt" :role-label="fr ? 'Adversaire' : 'Enemy'" variant="enemy">
-              <template #aside><IntentDisplay :intent="{ type: 'attack', damage: 28 }" /></template>
-            </CombatFighter>
-          </MissionPathNode>
+          />
           <MissionPathNode
             :node="{ id: 'merchant', type: 'event' }"
             :index-label="2"
             :title="copy.merchant[0]"
             :hint="copy.merchant[1]"
             status-label=""
-          >
-            <div class="preview-items">
-              <ItemBlock v-for="(item, i) in copy.items" :key="item" :item="itemIds[i]" :name="item" compact />
-            </div>
-          </MissionPathNode>
+          />
           <MissionPathNode
             :node="{ id: 'crossroads', type: 'branch' }"
             :index-label="3"
@@ -102,12 +97,25 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
             :hint="copy.crossroads[1]"
             status-label=""
           >
-            <dl class="mission-route__choices">
-              <div v-for="[name, details] in copy.paths" :key="name">
-                <dt>{{ name }}</dt>
-                <dd>{{ details }}</dd>
-              </div>
-            </dl>
+            <div class="mission-fork">
+              <p class="mission-fork__caption">
+                {{ fr ? 'Exemple de rang B · combats sur l’ensemble du parcours' : 'Rank B example · fights across the full run' }}
+              </p>
+              <div class="mission-fork__junction" aria-hidden="true" />
+              <ul class="mission-fork__branches" role="list">
+                <li v-for="(branch, index) in branches" :key="branch.key">
+                  <div class="mission-fork__choice">
+                    <h4>{{ t(branch.label) }}</h4>
+                    <div class="mission-fork__meta">
+                      <strong>{{ t('combat.branchXpTag', { n: formatXp.format(branch.xp) }) }}</strong>
+                      <span>{{ fr ? `${branch.fights} combats` : `${branch.fights} fights` }}</span>
+                    </div>
+                    <p>{{ copy.paths[index][1] }}</p>
+                  </div>
+                </li>
+              </ul>
+              <div class="mission-fork__junction" aria-hidden="true" />
+            </div>
           </MissionPathNode>
           <MissionPathNode
             :node="{ id: 'encounters', type: 'event' }"
@@ -115,9 +123,7 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
             :title="copy.encounters[0]"
             :hint="copy.encounters[1]"
             status-label=""
-          >
-            <MissionSelectionCard :mission="mission" :title="fr ? 'Mission — rang B' : 'Mission — rank B'" :path-summary="t('combat.branchedPathMeta', { short: 4, long: 5 })" />
-          </MissionPathNode>
+          />
           <MissionPathNode
             :node="{ id: 'boss', type: 'combat', boss: true }"
             :index-label="5"
@@ -125,11 +131,7 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
             :hint="copy.boss[1]"
             status-label=""
             is-last
-          >
-            <CombatFighter class="mission-route__fighter" :fighter="warden" :background-src="bossArt" :role-label="fr ? 'Boss de rang B' : 'Rank B boss'" variant="enemy">
-              <template #aside><IntentDisplay :intent="{ type: 'defend', block: 8 }" /></template>
-            </CombatFighter>
-          </MissionPathNode>
+          />
         </ol>
       </div>
     </section>
@@ -148,3 +150,106 @@ const itemIds = ['heal_bandage', 'run_boost_damage', 'card_mystery_common'];
     </template>
   </LandingView>
 </template>
+
+<style scoped>
+.mission-fork {
+  --fork-line: var(--color-ink-faint);
+  --fork-turn: 0.75rem;
+  max-width: 36rem;
+}
+
+.mission-fork__caption {
+  margin: 0 0 0.65rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.mission-fork__junction {
+  position: relative;
+  height: 0.9rem;
+  width: 2px;
+  margin-inline: auto;
+  background: var(--fork-line);
+}
+
+.mission-fork__junction::before {
+  position: absolute;
+  left: 50%;
+  width: 0.45rem;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: var(--fork-line);
+  content: '';
+}
+
+.mission-fork__junction:last-child::before { bottom: 0; }
+
+.mission-fork__branches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-fork__branches li {
+  position: relative;
+  display: grid;
+  align-items: start;
+  min-width: 0;
+  padding: calc(var(--fork-turn) + 0.6rem) clamp(0.2rem, 2vw, 1rem);
+  text-align: center;
+}
+
+.mission-fork__branches li::before,
+.mission-fork__branches li::after {
+  position: absolute;
+  inset-inline: 50% 0;
+  height: var(--fork-turn);
+  border-inline-start: 2px solid var(--fork-line);
+  content: '';
+}
+
+.mission-fork__branches li::before {
+  top: 0;
+  border-block-start: 2px solid var(--fork-line);
+  border-start-start-radius: 0.45rem;
+}
+
+.mission-fork__branches li::after {
+  bottom: 0;
+  border-block-end: 2px solid var(--fork-line);
+  border-end-start-radius: 0.45rem;
+}
+
+.mission-fork__branches li:last-child::before,
+.mission-fork__branches li:last-child::after {
+  inset-inline: 0 50%;
+  transform: scaleX(-1);
+}
+
+.mission-fork__choice h4 {
+  margin: 0;
+  font: 800 clamp(1rem, 2vw, 1.3rem)/1.15 var(--font-display);
+}
+
+.mission-fork__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.65rem;
+  margin-block: 0.35rem;
+  color: var(--color-ink-muted);
+  font-size: 0.78rem;
+}
+
+.mission-fork__meta strong { color: var(--color-sky); }
+
+.mission-fork__choice p {
+  max-width: 28ch;
+  margin: 0 auto;
+  color: var(--color-ink-muted);
+  font-size: clamp(0.78rem, 1.4vw, 0.9rem);
+  line-height: 1.45;
+}
+</style>
